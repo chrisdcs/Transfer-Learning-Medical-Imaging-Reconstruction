@@ -21,36 +21,75 @@
 
 ## 已完成
 
-1. 模型类语义化重命名（`utils/model.py` 等），旧名保留为兼容别名：
-   - `LDA` -> `IndependentLDA`
-   - `Universal_LDA` -> `UniversalLDA`
-   - `ML_Universal_LDA` -> `MultiLayerUniversalLDA`
-   - `LDA_vis` -> `IndependentLDAWithCache`
-   - `Universal_LDA_vis` -> `UniversalLDAWithCache`
-   - `Meta` -> `MetaWeightedLDA`
-   - `Init_CNN` -> `InitCNN`
-   - `DnCn` / `UDnCn` -> `DnCNN` / `UniversalDnCNN`
-   - `UNet` -> `ComplexUNet`
-2. 27 个旧脚本顶部加 LEGACY 注释抬头（仅注释，不改逻辑）
-3. 新增 `training/` 骨架：
-   - `config.py`：DataConfig / TrainConfig
-   - `checkpoint.py`：显式支持两种旧 checkpoint 格式
-   - `trainer.py`：统一 phase / epoch 训练循环
-   - `experiments/`：空注册表
-   - `run.py`：统一入口，`python run.py --list`
-4. 服务器端验证通过：
-   - 真实数据管线（`anatomy_data` / `universal_data` / transfer test）正常
-   - `IndependentLDA` / `UniversalLDA` 在 128x128 上前向 + 反向正常
+### 1. 基础设施
 
-## 未完成
+训练与评估共用的放 `utils/`，训练专属的放 `training/`：
 
-- 尚未迁移任何实验到 `training/experiments/`
-- 尚未做完整 256x256 训练验证：无卡模式容器内存上限 2GB，256x256 会 OOM，需切 GPU 模式
-- 完整数据（本地 `data/` 10.8G）尚未上传，服务器只有裁剪后的验证子集
+- `utils/dataset.py`：旧 tuple 版函数（上半区，待删）+ 新 dict 版 Dataset（下半区）
+  共 5 个：AnatomyDataset / UniversalDataset / UniversalSamplingDataset / InitDataset / SplitDataset
+  + `collate_dict`。字段：`im_input, k_input, mask, img_gnd, k_gnd, tag`（Split 另有 im_v1/k_v1/mask_v1 等）。
+  **修正了旧 `universal_data` 的 tag 循环 bug**：旧代码 `anatomy_names[idx % n_anatomy]`
+  交错打标签，而数据按文件分块存放 → 一半样本标签错（knee 图像进 brain 分支）。
+  旧脚本靠 `from utils.dataset import *` 仍能用旧函数，新旧名字无冲突。
+- `utils/checkpoint.py`：统一存取（save/load_training_state、save/load_plain_state）
+  + `load_ckpt(model, path, map_location, strict=False)` 自动识别 dict / 裸 state_dict。
+- `utils/metrics.py`：`psnr_ssim(image, reference)`，data_range=1。
+- `training/trainer.py`：`run_phase_training`（LDA 家族，phase 递增、scheduler 每 phase step）
+  + `run_epoch_training`（基线，纯 epoch、scheduler 每 epoch step，支持裸 state_dict
+  checkpoint 与 plain_name_fmt）。
+- `training/config.py`：超参结构。
+- `run.py`：`python run.py --list` / `python run.py <实验名>`。
+
+### 2. 已迁移实验（17 个注册，全部固定 seed 对齐验证通过）
+
+- LDA 家族：`ind`、`ind_init`、`univ`、`univ_sampling`、`univ_init_weights`
+- 基线：`unet`、`dncn`、`humus`、`umri`
+- InitCNN：`init`（单 acc）、`init_net`（5 acc 联合，zip tuple 整体一个 batch 单次 backward）
+- Meta：`meta`（双层优化，内层 3 步 net_optim + 1 步 val 上 w_optim，循环写在实验文件里）
+- 迁移微调：`transfer_lda`（合并旧 transfer.py + transfer_init.py）、
+  `transfer_sampling`、`transfer_split`、`transfer_unet`、`transfer_humus`
+
+对齐方式：旧循环 vs 新管线逐 batch 比 loss + 最终参数，除 HUMUS 外全部逐位一致；
+HUMUS 的 backward 本身非确定（oneDNN），按 allclose 判定。
+带 tag bug 的实验（univ / umri / univ_init_weights）对齐时在新 Dataset 上临时覆盖成
+legacy 循环标签以证明逐位等价，真实实验用正确标签。
+
+### 3. 已删除的旧脚本（用户确认不再使用）
+
+`train_ind_mamba.py`、`train_ind_VMamba.py`、`train_univ_KT.py`（Knowledge Transfer 特征迁移）、
+`train_univ_MD.py`（Model Distillation 特征蒸馏）、`train_ML_univ.py`（多层 universal）。
+
+### 4. transfer 用法
+
+- `python run.py transfer_lda` 默认 = 旧 transfer_init.py（brain/knee→prostate，acc=5，n=100）
+- 换配置直接调函数：`from training.experiments.transfer import run_lda; run_lda(target='cardiac', ckpt_path='...')`
+- `transfer_sampling`（4/8/12/15→10）、`transfer_split`（配对增广）、
+  `transfer_unet` / `transfer_humus`（imagenet→fastMRI 40 张）均复刻旧脚本默认。
+
+## 未完成 / 下一步
+
+1. **notebook 迁移（进行中）**：论文结果由 ipynb 跑出（共 19 个）。目标布局：
+   `eval/`（与 training 平级：evaluate.py + experiments/）、`results/`（评估输出）、
+   `archive/`（探索类 notebook）。目录叫 eval 不叫 test，避免和 pytest 混淆。
+   已读 universal.ipynb：纯评估 notebook，全部用 `anatomy_data` 逐切片算 PSNR/SSIM，
+   不经过有 tag bug 的 `universal_data`，论文评估数字不受影响。
+   notebook 已知问题：cell 13 没重置 PSNR_list（均值混入 cell 12 的结果）、
+   cell 20 的 4 个 PSNR 是手敲的、mask 随机且无 seed 不可精确复现。
+   步骤：① 写 `eval/evaluate.py`（`evaluate(model, loader, predict_fn, device, seed)`，
+   用本地 checkpoint 和 notebook 输出对量级）② 重写 universal.ipynb 为第一个 eval 脚本
+   ③ 把 `training/experiments/` 拆成 `train/` 和 `transfer/` 两个子包（纯移动，放最后）。
+   笛卡尔 mask 随机，只能对量级；radial 若确定性可逐位对。
+   本地可编辑/执行 ipynb（nbformat 编辑、jupyter nbconvert --execute），
+   且本地有数据和大部分 checkpoint，可在 CPU 上小规模验证。
+2. **删旧代码**：`utils/dataset.py` 上半区的旧函数 + 已迁移的旧 train/transfer 脚本
+   （等 notebook 迁完）。先 commit 当前改动再删，留回退点。
+3. **GPU 完整验证**：本地 CPU 只做了裁小对齐（n=2~4、1 phase、1 epoch），
+   未跑完整 256x256 训练。服务器无卡模式 2GB 内存 256x256 会 OOM，需 GPU 模式。
+4. 可选：补 `transfer_unet` / `transfer_humus` 对齐（复用已验证循环，风险低）。
 
 ## 环境
 
-- 本地：Windows，Python `D:\Software\anaconda\envs\transfer\python.exe`
+- 本地：Windows，Python `D:\Software\anaconda\envs\transfer\python.exe`（torch 2.9.1+cpu）
 - 服务器：`root@connect.westc.seetacloud.com -p 32704`
 - 服务器代码路径：`/root/work/TL-MRI`
 - 服务器 Python：`/root/miniconda3/bin/python`（torch 2.7.0+cu128，当前无 GPU）
@@ -61,8 +100,8 @@
 
 服务器 `/root/work/TL-MRI/data/` 只放验证子集：每个 `.mat` 取前 20 个切片（256x256），
 共 brain / knee / prostate / cardiac 的 train+test 8 个文件，约 211MB。
-
 完整数据仍在本地 `data/`（约 10.8G，已被 `.gitignore` 忽略），真正训练时再传全量。
+Meta 切分文件 `data/{brain,knee}/Meta_*_train/val.mat` 本地已存在。
 
 ## 同步方式
 
@@ -80,3 +119,4 @@
 - 旧脚本保留可运行，新逻辑放 `training/`
 - 不修改 `utils/model.py` 的数学逻辑，只做命名与结构调整
 - 提交前先确认 `git status`，只提交预期文件
+- PowerShell 内联 `python -c` 引号转义有问题 → 写临时 .py 再跑，用完即删

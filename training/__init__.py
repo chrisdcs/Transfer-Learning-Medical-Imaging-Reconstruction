@@ -1,9 +1,9 @@
-"""统一训练入口（重构中）。
+"""训练相关代码（训练循环 / 配置 / 实验注册）。
 
-骨架阶段只提供基础设施：
-- config:    配置数据结构
-- checkpoint: 统一保存 / 加载
-- trainer:   统一的 phase / epoch 训练循环
+- trainer:     统一的 phase / epoch 训练循环
+- config:      训练配置数据结构
+- experiments: 每个实验一个文件，用 @register("名字") 注册
 
-旧脚本保持原样可运行，待各实验逐个迁移到 experiments/ 下。
+Dataset 和 checkpoint 的存取是训练与评估共用的，放在 utils.dataset / utils.checkpoint。
+评估代码在与 training 平级的 eval 包里。
 """

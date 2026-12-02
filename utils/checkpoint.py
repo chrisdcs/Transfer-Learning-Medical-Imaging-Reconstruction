@@ -1,9 +1,10 @@
-"""统一 checkpoint 保存 / 加载。
+"""统一 checkpoint 保存 / 加载。训练（training/）和评估（eval/）共用。
 
 旧代码里存在两种格式，这里都显式支持，避免再靠记忆区分：
 - 独立模型: 裸 state_dict（save_plain_state / load_plain_state）
 - 通用模型: 含 state_dict/optimizer/scheduler/phase/epoch 的字典
   （save_training_state / load_training_state）
+评估 / 迁移微调时不确定格式，用 load_ckpt 自动识别。
 """
 import torch
 
@@ -42,4 +43,15 @@ def save_plain_state(path, model):
 
 def load_plain_state(path, model, map_location="cpu"):
     model.load_state_dict(torch.load(path, map_location=map_location))
+    return model
+
+
+def load_ckpt(model, path, map_location="cpu", strict=False):
+    """加载模型权重，自动识别格式：dict 格式取 ['state_dict']，裸 state_dict 直接用。
+
+    默认 strict=False：迁移微调时模型常比 checkpoint 多出新增解剖的层（add_anatomy）。
+    """
+    ckpt = torch.load(path, map_location=map_location)
+    state = ckpt['state_dict'] if isinstance(ckpt, dict) and 'state_dict' in ckpt else ckpt
+    model.load_state_dict(state, strict=strict)
     return model
