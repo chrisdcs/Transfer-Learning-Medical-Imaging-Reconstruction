@@ -41,11 +41,11 @@ class relu(nn.Module):
     def forward(self, x):
         return self.relu(x.real) + 1j*self.relu(x.imag)
 
-class complex_conv(nn.Module):
+class ComplexConv(nn.Module):
     
     def __init__(self, in_channels, out_channels, ks=3, stride=1, padding=1, dilation=1, bias=True):
         
-        super(complex_conv, self).__init__()
+        super(ComplexConv, self).__init__()
         self.rconv = nn.Conv2d(in_channels, out_channels, kernel_size=ks, padding=padding, stride=stride, dilation=dilation, bias=bias)
         self.iconv = nn.Conv2d(in_channels, out_channels, kernel_size=ks, padding=padding, stride=stride, dilation=dilation, bias=bias)
         
@@ -58,7 +58,7 @@ class complex_conv(nn.Module):
 def conv_block(n_ch, nd, nf=16, ks=3, dilation=1, bn=False, nl='lrelu', n_out=None):
 
     # convolution dimension (2D or 3D)
-    conv = complex_conv#nn.Conv2d
+    conv = ComplexConv#nn.Conv2d
 
     # output dim: If None, it is assumed to be the same as n_ch
     if not n_out:
@@ -92,9 +92,9 @@ def conv_block(n_ch, nd, nf=16, ks=3, dilation=1, bn=False, nl='lrelu', n_out=No
 
     return nn.ModuleList(layers)
 
-class DnCn(nn.Module):
+class DnCNN(nn.Module):
     def __init__(self, n_channels=1, nc=5, nd=5, **kwargs):
-        super(DnCn, self).__init__()
+        super(DnCNN, self).__init__()
         self.nc = nc
         self.nd = nd
         print('Creating D{}C{}'.format(nd, nc))
@@ -139,7 +139,7 @@ class DnCn(nn.Module):
 def conv_block_list(n_ch, nd, nf=16, ks=3, dilation=1, bn=False, nl='lrelu', n_out=None):
 
     # convolution dimension (2D or 3D)
-    conv = complex_conv#nn.Conv2d
+    conv = ComplexConv#nn.Conv2d
 
     # output dim: If None, it is assumed to be the same as n_ch
     if not n_out:
@@ -173,9 +173,9 @@ def conv_block_list(n_ch, nd, nf=16, ks=3, dilation=1, bn=False, nl='lrelu', n_o
 
     return nn.ModuleList(layers)
 
-class complex_ASPIN(nn.Module):
+class ComplexASPIN(nn.Module):
     def __init__(self, nf=16):
-        super(complex_ASPIN, self).__init__()
+        super(ComplexASPIN, self).__init__()
         self.r_IN = nn.InstanceNorm2d(nf, affine=True)
         self.i_IN = nn.InstanceNorm2d(nf, affine=True)
     def forward(self, x):
@@ -187,7 +187,7 @@ def create_ASPIN(nf=16, nc=5, nd=5):
     for j in range(nc):
         blocks = []
         for i in range(nd-1):
-            blocks.append(complex_ASPIN(nf))
+            blocks.append(ComplexASPIN(nf))
         blocks = nn.ModuleList(blocks)
         ASPIN_blocks.append(blocks)
     ASPIN_blocks = nn.ModuleList(ASPIN_blocks)
@@ -195,9 +195,9 @@ def create_ASPIN(nf=16, nc=5, nd=5):
     return ASPIN_blocks
 
 
-class UDnCn(nn.Module):
+class UniversalDnCNN(nn.Module):
     def __init__(self, anatomies, n_channels=1, nc=5, nd=5, **kwargs):
-        super(UDnCn, self).__init__()
+        super(UniversalDnCNN, self).__init__()
         self.nc = nc
         self.nd = nd
         print('Creating D{}C{}'.format(nd, nc))
@@ -247,3 +247,13 @@ class UDnCn(nn.Module):
             return x, feats
         else:
             return x
+
+
+# ---------------------------------------------------------------------------
+# Deprecated aliases kept only for backward compatibility with existing notebooks.
+# Use the semantic names above in new code; delete these once notebooks are migrated.
+# ---------------------------------------------------------------------------
+complex_conv = ComplexConv
+DnCn = DnCNN
+UDnCn = UniversalDnCNN
+complex_ASPIN = ComplexASPIN

@@ -1,3 +1,9 @@
+# ---------------------------------------------------------------------------
+# LEGACY SCRIPT: ComplexUNet 基线。mode 分支 anatomy/sampling/dataset/domain。
+# 状态: 重构过渡期保留原样可运行；不要在这里新增逻辑。
+# 替代: 重构完成后由 training/ 下的统一配置入口接管。
+# ---------------------------------------------------------------------------
+
 from utils.dataset import universal_data, universal_sampling_data
 from utils.general import init_seeds
 from torch.utils.data import DataLoader
@@ -9,7 +15,7 @@ import numpy as np
 from utils.UNet_model import *
 import os
 
-model = UNet()
+model = ComplexUNet()
 device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 
 batch_size = 1

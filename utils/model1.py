@@ -29,9 +29,9 @@ class MambaLayer(nn.Module):
         
         return out
 
-class Complex_Mamba_Block(torch.nn.Module):
+class ComplexMambaBlock(torch.nn.Module):
     def __init__(self, **kwargs):
-        super(Complex_Mamba_Block, self).__init__()
+        super(ComplexMambaBlock, self).__init__()
         
         n_feats = kwargs['n_feats']
         n_convs = kwargs['n_convs']
@@ -82,8 +82,8 @@ class Complex_Mamba_Block(torch.nn.Module):
                   
         self.IconvsT = nn.ModuleList(IconvsT)
         
-        self.act = sigma_activation(0.001)
-        self.act_der = sigma_derivative(0.001)
+        self.act = SmoothReLUActivation(0.001)
+        self.act_der = SmoothReLUDerivative(0.001)
     
     
     def gradient(self, forward_cache, gamma):
@@ -147,9 +147,9 @@ def data_consistency(k, k0, mask, noise_lvl=None):
         out = (1 - mask) * k + mask * k0
     return out
 
-class Mamba_LDA(nn.Module):
+class MambaLDA(nn.Module):
     def __init__(self, **kwargs):
-        super(Mamba_LDA, self).__init__()
+        super(MambaLDA, self).__init__()
         cur_iter = kwargs['n_block']
         
         self.thresh = nn.Parameter(torch.Tensor([0.002]), requires_grad=True)
@@ -163,7 +163,7 @@ class Mamba_LDA(nn.Module):
         channel_num = kwargs['channel_num']
         self.channel_num = channel_num
         
-        self.ImgNet = Complex_Mamba_Block(
+        self.ImgNet = ComplexMambaBlock(
             n_feats=channel_num,
             n_convs=4,
             k_size=3,
@@ -572,9 +572,9 @@ class SS2Dv0(nn.Module):
         return out
 
 
-class Complex_VMamba_Block(torch.nn.Module):
+class ComplexVMambaBlock(torch.nn.Module):
     def __init__(self, **kwargs):
-        super(Complex_VMamba_Block, self).__init__()
+        super(ComplexVMambaBlock, self).__init__()
         
         n_feats = kwargs['n_feats']
         n_convs = kwargs['n_convs']
@@ -636,8 +636,8 @@ class Complex_VMamba_Block(torch.nn.Module):
                   
         self.IconvsT = nn.ModuleList(IconvsT)
         
-        self.act = sigma_activation(0.001)
-        self.act_der = sigma_derivative(0.001)
+        self.act = SmoothReLUActivation(0.001)
+        self.act_der = SmoothReLUDerivative(0.001)
     
     
     def gradient(self, forward_cache, gamma):
@@ -703,9 +703,9 @@ class Complex_VMamba_Block(torch.nn.Module):
             cache.append(x)
         return cache
     
-class VMamba_LDA(nn.Module):
+class VMambaLDA(nn.Module):
     def __init__(self, **kwargs):
-        super(VMamba_LDA, self).__init__()
+        super(VMambaLDA, self).__init__()
         cur_iter = kwargs['n_block']
         
         self.thresh = nn.Parameter(torch.Tensor([0.002]), requires_grad=True)
@@ -719,7 +719,7 @@ class VMamba_LDA(nn.Module):
         channel_num = kwargs['channel_num']
         self.channel_num = channel_num
         
-        self.ImgNet = nn.ModuleList([Complex_VMamba_Block(
+        self.ImgNet = nn.ModuleList([ComplexVMambaBlock(
             n_feats=channel_num,
             n_convs=4,
             k_size=3,
@@ -772,3 +772,13 @@ class VMamba_LDA(nn.Module):
         if return_g:
             return x_list, g_list
         return x_list
+
+
+# ---------------------------------------------------------------------------
+# Deprecated aliases kept only for backward compatibility with existing notebooks.
+# Use the semantic names above in new code; delete these once notebooks are migrated.
+# ---------------------------------------------------------------------------
+Complex_Mamba_Block = ComplexMambaBlock
+Mamba_LDA = MambaLDA
+Complex_VMamba_Block = ComplexVMambaBlock
+VMamba_LDA = VMambaLDA

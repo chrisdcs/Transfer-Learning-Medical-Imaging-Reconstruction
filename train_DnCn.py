@@ -1,3 +1,9 @@
+# ---------------------------------------------------------------------------
+# LEGACY SCRIPT: DnCNN 基线。mode 分支 anatomy/sampling/dataset/domain。
+# 状态: 重构过渡期保留原样可运行；不要在这里新增逻辑。
+# 替代: 重构完成后由 training/ 下的统一配置入口接管。
+# ---------------------------------------------------------------------------
+
 from utils.UMRI_model import *
 
 
@@ -15,7 +21,7 @@ elif mode == "domain":
     anatomy = 'cifar10'
     n = 400
 
-model = DnCn().cuda()
+model = DnCNN().cuda()
 optim = torch.optim.Adam(model.parameters(), lr=1e-4)
 scheduler = torch.optim.lr_scheduler.StepLR(optim, step_size=10, gamma=0.95)
 

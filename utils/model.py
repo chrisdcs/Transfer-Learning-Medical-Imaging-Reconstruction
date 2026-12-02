@@ -2,9 +2,9 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-class sigma_activation(nn.Module):
+class SmoothReLUActivation(nn.Module):
     def __init__(self, ddelta):
-        super(sigma_activation, self).__init__()
+        super(SmoothReLUActivation, self).__init__()
         self.relu = nn.ReLU(inplace=True)      
         self.ddelta = ddelta
         self.coeff = 1.0 / (4.0 * self.ddelta)
@@ -14,9 +14,9 @@ class sigma_activation(nn.Module):
         x_square = torch.square(x_i) * self.coeff
         return torch.where(torch.abs(x_i) > self.ddelta, x_i_relu, x_square + 0.5*x_i + 0.25 * self.ddelta)
     
-class sigma_derivative(nn.Module):
+class SmoothReLUDerivative(nn.Module):
     def __init__(self, ddelta):
-        super(sigma_derivative, self).__init__()
+        super(SmoothReLUDerivative, self).__init__()
         self.ddelta = ddelta
         self.coeff2 = 1.0 / (2.0 * self.ddelta)
 
@@ -25,9 +25,9 @@ class sigma_derivative(nn.Module):
         return torch.where(torch.abs(x_i) > self.ddelta, x_i_relu_deri, self.coeff2 *x_i + 0.5)
 
 
-class Universal_Block(nn.Module):
+class UniversalConvBlock(nn.Module):
     def __init__(self, **kwargs):
-        super(Universal_Block, self).__init__()
+        super(UniversalConvBlock, self).__init__()
         
         n_feats = kwargs['n_feats']
         n_convs = kwargs['n_convs']
@@ -40,7 +40,7 @@ class Universal_Block(nn.Module):
         self.h_dict = nn.ModuleDict(
             {
                 anatomy: 
-                Multi_Layer_Domain_Transform(
+                MultiLayerDomainTransform(
                     n_feats=channel_num,
                     k_size=3,
                     padding=1,
@@ -70,8 +70,8 @@ class Universal_Block(nn.Module):
                   
         self.IconvsT = nn.ModuleList(IconvsT)
         
-        self.act = sigma_activation(0.001)
-        self.act_der = sigma_derivative(0.001)
+        self.act = SmoothReLUActivation(0.001)
+        self.act_der = SmoothReLUDerivative(0.001)
     
     
     def gradient(self, forward_cache, gamma, anatomy):
@@ -124,9 +124,9 @@ class Universal_Block(nn.Module):
             cache.append(x)
         return cache
 
-class Complex_Learnable_Block(torch.nn.Module):
+class ComplexConvBlock(torch.nn.Module):
     def __init__(self, **kwargs):
-        super(Complex_Learnable_Block, self).__init__()
+        super(ComplexConvBlock, self).__init__()
         
         n_feats = kwargs['n_feats']
         n_convs = kwargs['n_convs']
@@ -155,8 +155,8 @@ class Complex_Learnable_Block(torch.nn.Module):
                   
         self.IconvsT = nn.ModuleList(IconvsT)
         
-        self.act = sigma_activation(0.001)
-        self.act_der = sigma_derivative(0.001)
+        self.act = SmoothReLUActivation(0.001)
+        self.act_der = SmoothReLUDerivative(0.001)
     
     
     def gradient(self, forward_cache, gamma):
@@ -209,9 +209,9 @@ class Complex_Learnable_Block(torch.nn.Module):
 
 
 # Exact Learnable Block
-class Learnable_Block(torch.nn.Module):
+class ComplexConvBlockExact(torch.nn.Module):
     def __init__(self, **kwargs):
-        super(Learnable_Block, self).__init__()
+        super(ComplexConvBlockExact, self).__init__()
         
         n_feats = kwargs['n_feats']
         n_convs = kwargs['n_convs']
@@ -224,8 +224,8 @@ class Learnable_Block(torch.nn.Module):
                 [nn.Conv2d(n_feats, n_feats, kernel_size=k_size, padding=padding).to(torch.complex64) for i in range(n_convs-1)]
         self.convs = nn.ModuleList(convs)
         
-        self.act = sigma_activation(0.001)
-        self.act_der = sigma_derivative(0.001)
+        self.act = SmoothReLUActivation(0.001)
+        self.act_der = SmoothReLUDerivative(0.001)
         
         
     def gradient(self, forward_cache, gamma):
@@ -281,9 +281,9 @@ def data_consistency(k, k0, mask, noise_lvl=None):
         out = (1 - mask) * k + mask * k0
     return out
 
-class LDA(nn.Module):
+class IndependentLDA(nn.Module):
     def __init__(self, **kwargs):
-        super(LDA, self).__init__()
+        super(IndependentLDA, self).__init__()
         cur_iter = kwargs['n_block']
         
         self.thresh = nn.Parameter(torch.Tensor([0.002]), requires_grad=True)
@@ -297,7 +297,7 @@ class LDA(nn.Module):
         channel_num = kwargs['channel_num']
         self.channel_num = channel_num
         
-        self.ImgNet = Complex_Learnable_Block(
+        self.ImgNet = ComplexConvBlock(
             n_feats=channel_num,
             n_convs=4,
             k_size=3,
@@ -352,9 +352,9 @@ class LDA(nn.Module):
         return x_list
 
 
-class ComplexConv2d(nn.Module):
+class ComplexConv2D(nn.Module):
     def __init__(self, in_channels, out_channels, kernel_size):
-        super(ComplexConv2d, self).__init__()
+        super(ComplexConv2D, self).__init__()
         self.real_conv = nn.Conv2d(in_channels, out_channels, kernel_size, padding=kernel_size//2)
         self.imag_conv = nn.Conv2d(in_channels, out_channels, kernel_size, padding=kernel_size//2)
 
@@ -363,13 +363,13 @@ class ComplexConv2d(nn.Module):
         imag_part = self.real_conv(x.imag) + self.imag_conv(x.real)
         return torch.complex(real_part, imag_part)
 
-class Init_CNN(nn.Module):
+class InitCNN(nn.Module):
     def __init__(self):
-        super(Init_CNN, self).__init__()
-        self.conv1 = ComplexConv2d(1, 16, 3)
-        self.conv2 = ComplexConv2d(16, 16, 3)
-        self.conv3 = ComplexConv2d(16, 16, 3)
-        self.conv4 = ComplexConv2d(16, 1, 3)
+        super(InitCNN, self).__init__()
+        self.conv1 = ComplexConv2D(1, 16, 3)
+        self.conv2 = ComplexConv2D(16, 16, 3)
+        self.conv3 = ComplexConv2D(16, 16, 3)
+        self.conv4 = ComplexConv2D(16, 1, 3)
         
     def forward(self, x, mask):
         x_inp = x.clone()
@@ -392,9 +392,9 @@ def complex_mse_loss(input, target):
     mse_loss = torch.mean(0.5 * (real_diff**2 + imag_diff**2))
     return mse_loss
 
-class LDA_vis(nn.Module):
+class IndependentLDAWithCache(nn.Module):
     def __init__(self, **kwargs):
-        super(LDA_vis, self).__init__()
+        super(IndependentLDAWithCache, self).__init__()
         cur_iter = kwargs['n_block']
         
         self.thresh = nn.Parameter(torch.Tensor([0.002]), requires_grad=True)
@@ -408,7 +408,7 @@ class LDA_vis(nn.Module):
         channel_num =16
         self.channel_num = channel_num
         
-        self.ImgNet = Complex_Learnable_Block(
+        self.ImgNet = ComplexConvBlock(
             n_feats=channel_num,
             n_convs=4,
             k_size=3,
@@ -455,9 +455,9 @@ class LDA_vis(nn.Module):
             
         return x_list, g_list
 
-class Multi_Layer_Domain_Transform(torch.nn.Module):
+class MultiLayerDomainTransform(torch.nn.Module):
     def __init__(self, **kwargs):
-        super(Multi_Layer_Domain_Transform, self).__init__()
+        super(MultiLayerDomainTransform, self).__init__()
         # lets try a simple one layer conv
         n_feats = kwargs['n_feats']
         padding = kwargs['padding']
@@ -474,9 +474,9 @@ class Multi_Layer_Domain_Transform(torch.nn.Module):
         #self.IconvT = nn.ConvTranspose2d(n_feats, n_feats, kernel_size=k_size, padding=padding)
 
 
-class Domain_Transform(torch.nn.Module):
+class DomainTransform(torch.nn.Module):
     def __init__(self, **kwargs):
-        super(Domain_Transform, self).__init__()
+        super(DomainTransform, self).__init__()
         # lets try a simple one layer conv
         n_feats = kwargs['n_feats']
         padding = kwargs['padding']
@@ -500,9 +500,9 @@ class Domain_Transform(torch.nn.Module):
         
         return out
 
-class Universal_LDA(nn.Module):
+class UniversalLDA(nn.Module):
     def __init__(self, **kwargs):
-        super(Universal_LDA, self).__init__()
+        super(UniversalLDA, self).__init__()
         anatomies = kwargs['anatomies']
         channel_num = kwargs['channel_num']
         self.channel_num = channel_num
@@ -510,7 +510,7 @@ class Universal_LDA(nn.Module):
         self.h_dict = nn.ModuleDict(
             {
                 anatomy: 
-                Domain_Transform(
+                DomainTransform(
                     n_feats=channel_num,
                     k_size=3,
                     padding=1,
@@ -540,7 +540,7 @@ class Universal_LDA(nn.Module):
         # complex learnable blocks are still the same
         # except the gradient part
         # customize gradient function under universal LDA
-        self.ImgNet = Complex_Learnable_Block(
+        self.ImgNet = ComplexConvBlock(
             n_feats=channel_num,
             n_convs=4,
             k_size=3,
@@ -551,7 +551,7 @@ class Universal_LDA(nn.Module):
         self.cur_iter = cur_iter
         
     def add_anatomy(self, name, out_feats=16):
-        self.h_dict[name] = Domain_Transform(
+        self.h_dict[name] = DomainTransform(
             n_feats=self.channel_num,
             out_feats = out_feats,
             k_size=3,
@@ -655,15 +655,15 @@ class Universal_LDA(nn.Module):
             return x_list, g_list
         return x_list
     
-class ML_Universal_LDA(nn.Module):
+class MultiLayerUniversalLDA(nn.Module):
     def __init__(self, **kwargs):
-        super(ML_Universal_LDA, self).__init__()
+        super(MultiLayerUniversalLDA, self).__init__()
         anatomies = kwargs['anatomies']
         channel_num = kwargs['channel_num']
         self.h_dict = nn.ModuleDict(
             {
                 anatomy: 
-                Multi_Layer_Domain_Transform(
+                MultiLayerDomainTransform(
                     n_feats=channel_num,
                     k_size=3,
                     padding=1,
@@ -690,7 +690,7 @@ class ML_Universal_LDA(nn.Module):
         # complex learnable blocks are still the same
         # except the gradient part
         # customize gradient function under universal LDA
-        self.ImgNet = Universal_Block(
+        self.ImgNet = UniversalConvBlock(
             n_feats=channel_num,
             n_convs=4,
             k_size=3,
@@ -748,16 +748,16 @@ class ML_Universal_LDA(nn.Module):
         return x_list
     
     
-class Universal_LDA_vis(nn.Module):
+class UniversalLDAWithCache(nn.Module):
     def __init__(self, **kwargs):
-        super(Universal_LDA_vis, self).__init__()
+        super(UniversalLDAWithCache, self).__init__()
         anatomies = kwargs['anatomies']
         
         channel_num = 16
         self.h_dict = nn.ModuleDict(
             {
                 anatomy: 
-                Domain_Transform(
+                DomainTransform(
                     n_feats=channel_num,
                     k_size=3,
                     padding=1,
@@ -787,7 +787,7 @@ class Universal_LDA_vis(nn.Module):
         # complex learnable blocks are still the same
         # except the gradient part
         # customize gradient function under universal LDA
-        self.ImgNet = Complex_Learnable_Block(
+        self.ImgNet = ComplexConvBlock(
             n_feats=channel_num,
             n_convs=4,
             k_size=3,
@@ -887,10 +887,10 @@ class Universal_LDA_vis(nn.Module):
         return x_list, g_list, hg_list
     
     
-class Meta(nn.Module):
+class MetaWeightedLDA(nn.Module):
     
     def __init__(self, **kwargs):
-        super(Meta, self).__init__()
+        super(MetaWeightedLDA, self).__init__()
         anatomies = kwargs['anatomies']
         channel_num = kwargs['channel_num']
         self.channel_num = channel_num
@@ -925,7 +925,7 @@ class Meta(nn.Module):
         # complex learnable blocks are still the same
         # except the gradient part
         # customize gradient function under universal LDA
-        self.ImgNet = Complex_Learnable_Block(
+        self.ImgNet = ComplexConvBlock(
             n_feats=channel_num,
             n_convs=4,
             k_size=3,
@@ -991,3 +991,24 @@ class Meta(nn.Module):
         if return_g:
             return x_list, g_list
         return x_list
+
+
+# ---------------------------------------------------------------------------
+# Deprecated aliases kept only for backward compatibility with existing notebooks.
+# Use the semantic names above in new code; delete these once notebooks are migrated.
+# ---------------------------------------------------------------------------
+sigma_activation = SmoothReLUActivation
+sigma_derivative = SmoothReLUDerivative
+Universal_Block = UniversalConvBlock
+Complex_Learnable_Block = ComplexConvBlock
+Learnable_Block = ComplexConvBlockExact
+LDA = IndependentLDA
+LDA_vis = IndependentLDAWithCache
+Universal_LDA = UniversalLDA
+Universal_LDA_vis = UniversalLDAWithCache
+ML_Universal_LDA = MultiLayerUniversalLDA
+Meta = MetaWeightedLDA
+Init_CNN = InitCNN
+ComplexConv2d = ComplexConv2D
+Domain_Transform = DomainTransform
+Multi_Layer_Domain_Transform = MultiLayerDomainTransform

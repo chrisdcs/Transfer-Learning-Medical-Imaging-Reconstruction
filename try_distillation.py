@@ -1,3 +1,9 @@
+# ---------------------------------------------------------------------------
+# LEGACY SCRIPT: 蒸馏实验（IndependentLDA 教师）。
+# 状态: 重构过渡期保留原样可运行；不要在这里新增逻辑。
+# 替代: 重构完成后由 training/ 下的统一配置入口接管。
+# ---------------------------------------------------------------------------
+
 import os
 import nibabel as nib
 
@@ -21,19 +27,19 @@ from skimage.metrics import structural_similarity as ssim
 device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
 anatomies = ['brain', 'knee']
 n_phase = 15
-model = Universal_LDA(n_block=n_phase, anatomies=anatomies, channel_num=16)
+model = UniversalLDA(n_block=n_phase, anatomies=anatomies, channel_num=16)
 model.to(device)
 model.load_state_dict(torch.load('universal_LDA/universal/checkpoints_10_sampling_radial/checkpoint.pth')['state_dict'])
 brain_dataset = anatomy_data('data/brain/brain_singlecoil_test.mat', acc=10, n=200, mask='radial')
 brain_loader = DataLoader(brain_dataset, batch_size=1, shuffle=True)
 
 n_phase = 15
-brain_model = LDA(n_block=n_phase, channel_num=16)
+brain_model = IndependentLDA(n_block=n_phase, channel_num=16)
 brain_model.to(device)
 brain_model.load_state_dict(torch.load('universal_LDA/brain/checkpoints_10_sampling_radial/checkpoint.pth'))
 
 n_phase = 15
-knee_model = LDA(n_block=n_phase, channel_num=16)
+knee_model = IndependentLDA(n_block=n_phase, channel_num=16)
 knee_model.to(device)
 knee_model.load_state_dict(torch.load('universal_LDA/knee/checkpoints_10_sampling_radial/checkpoint.pth'))
 

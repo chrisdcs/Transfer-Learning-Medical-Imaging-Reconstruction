@@ -1,10 +1,16 @@
+# ---------------------------------------------------------------------------
+# LEGACY SCRIPT: 预处理：用训练好的 InitCNN 生成 init 数据 .mat。
+# 状态: 重构过渡期保留原样可运行；不要在这里新增逻辑。
+# 替代: 重构完成后由 training/ 下的统一配置入口接管。
+# ---------------------------------------------------------------------------
+
 import torch
 import numpy as np
 from torch.utils.data import Dataset
 from torch.utils.data import DataLoader
 from utils.dataset import anatomy_data
 
-from utils.model import Init_CNN
+from utils.model import InitCNN
 from skimage.metrics import peak_signal_noise_ratio as psnr
 from skimage.metrics import structural_similarity as ssim
 
@@ -12,7 +18,7 @@ import scipy.io as scio
 import matplotlib.pyplot as plt
 
 
-model = Init_CNN()
+model = InitCNN()
 device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 model.load_state_dict(torch.load('universal_LDA/brain/initNet_10/model_100.pt'))
 

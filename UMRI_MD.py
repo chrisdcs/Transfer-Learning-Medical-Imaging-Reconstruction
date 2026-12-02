@@ -1,3 +1,9 @@
+# ---------------------------------------------------------------------------
+# LEGACY SCRIPT: UMRI 互蒸馏实验（本文件内自带一份 DnCNN/UniversalDnCNN 实现）。与 MD_UMRI.py 重复，建议后续合并。
+# 状态: 重构过渡期保留原样可运行；不要在这里新增逻辑。
+# 替代: 重构完成后由 training/ 下的统一配置入口接管。
+# ---------------------------------------------------------------------------
+
 import torch
 import torch.nn as nn
 import os
@@ -32,11 +38,11 @@ class relu(nn.Module):
     def forward(self, x):
         return self.relu(x.real) + 1j*self.relu(x.imag)
 
-class complex_conv(nn.Module):
+class ComplexConv(nn.Module):
     
     def __init__(self, in_channels, out_channels, ks=3, stride=1, padding=1, dilation=1, bias=True):
         
-        super(complex_conv, self).__init__()
+        super(ComplexConv, self).__init__()
         self.rconv = nn.Conv2d(in_channels, out_channels, kernel_size=ks, padding=padding, stride=stride, dilation=dilation, bias=bias)
         self.iconv = nn.Conv2d(in_channels, out_channels, kernel_size=ks, padding=padding, stride=stride, dilation=dilation, bias=bias)
         
@@ -50,7 +56,7 @@ class complex_conv(nn.Module):
 def conv_block(n_ch, nd, nf=16, ks=3, dilation=1, bn=False, nl='lrelu', n_out=None):
 
     # convolution dimension (2D or 3D)
-    conv = complex_conv#nn.Conv2d
+    conv = ComplexConv#nn.Conv2d
 
     # output dim: If None, it is assumed to be the same as n_ch
     if not n_out:
@@ -84,9 +90,9 @@ def conv_block(n_ch, nd, nf=16, ks=3, dilation=1, bn=False, nl='lrelu', n_out=No
 
     return nn.Sequential(*layers)
 
-class DnCn(nn.Module):
+class DnCNN(nn.Module):
     def __init__(self, n_channels=1, nc=5, nd=5, **kwargs):
-        super(DnCn, self).__init__()
+        super(DnCNN, self).__init__()
         self.nc = nc
         self.nd = nd
         print('Creating D{}C{}'.format(nd, nc))
@@ -130,7 +136,7 @@ class DnCn(nn.Module):
 def conv_block_list(n_ch, nd, nf=16, ks=3, dilation=1, bn=False, nl='lrelu', n_out=None):
 
     # convolution dimension (2D or 3D)
-    conv = complex_conv#nn.Conv2d
+    conv = ComplexConv#nn.Conv2d
 
     # output dim: If None, it is assumed to be the same as n_ch
     if not n_out:
@@ -164,9 +170,9 @@ def conv_block_list(n_ch, nd, nf=16, ks=3, dilation=1, bn=False, nl='lrelu', n_o
 
     return nn.ModuleList(layers)
 
-class complex_ASPIN(nn.Module):
+class ComplexASPIN(nn.Module):
     def __init__(self, nf=16):
-        super(complex_ASPIN, self).__init__()
+        super(ComplexASPIN, self).__init__()
         self.r_IN = nn.InstanceNorm2d(nf, affine=True)
         self.i_IN = nn.InstanceNorm2d(nf, affine=True)
     def forward(self, x):
@@ -178,15 +184,15 @@ def create_ASPIN(nf=16, nc=5, nd=5):
     for j in range(nc):
         blocks = []
         for i in range(nd-1):
-            blocks.append(complex_ASPIN(nf))
+            blocks.append(ComplexASPIN(nf))
         blocks = nn.ModuleList(blocks)
         ASPIN_blocks.append(blocks)
     ASPIN_blocks = nn.ModuleList(ASPIN_blocks)
     
     return ASPIN_blocks
-class UDnCn(nn.Module):
+class UniversalDnCNN(nn.Module):
     def __init__(self, anatomies, n_channels=1, nc=5, nd=5, **kwargs):
-        super(UDnCn, self).__init__()
+        super(UniversalDnCNN, self).__init__()
         self.nc = nc
         self.nd = nd
         print('Creating D{}C{}'.format(nd, nc))
@@ -255,8 +261,8 @@ dataset = universal_data(['data/brain/brain_singlecoil_train.mat',
                          acc=acc, mask=mask)
 loader = DataLoader(dataset, batch_size=1, shuffle=False)
 
-brain_model = DnCn()
-knee_model = DnCn()
+brain_model = DnCNN()
+knee_model = DnCNN()
 
 brain_model.to(device)
 knee_model.to(device)
@@ -266,7 +272,7 @@ brain_model.load_state_dict(torch.load(os.path.join("universal_MRI", "brain",
 knee_model.load_state_dict(torch.load(os.path.join("universal_MRI", "knee", 
                                                    f"{mask}_{acc}", 'model_100.pth')))
 
-universal_model = UDnCn(['brain', 'knee'])
+universal_model = UniversalDnCNN(['brain', 'knee'])
 
 universal_model.load_state_dict(torch.load(os.path.join("universal_MRI", "universal", f"{mask}_{acc}", 'model_200.pth')))
 universal_model.to(device)

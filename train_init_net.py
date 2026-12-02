@@ -1,3 +1,9 @@
+# ---------------------------------------------------------------------------
+# LEGACY SCRIPT: 初始化网络（InitCNN）多加速率联合训练。acc=4/8/12/15/10。
+# 状态: 重构过渡期保留原样可运行；不要在这里新增逻辑。
+# 替代: 重构完成后由 training/ 下的统一配置入口接管。
+# ---------------------------------------------------------------------------
+
 import torch
 import numpy as np
 from utils.dataset import anatomy_data
@@ -9,12 +15,12 @@ from skimage.metrics import structural_similarity as ssim
 import torch.nn.functional as F
 
 import os
-from utils.model import Init_CNN, complex_mse_loss
+from utils.model import InitCNN, complex_mse_loss
 
 
 init_seeds()
 anatomy = 'brain'
-model = Init_CNN()
+model = InitCNN()
 device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 
 batch_size = 2

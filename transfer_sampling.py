@@ -1,3 +1,9 @@
+# ---------------------------------------------------------------------------
+# LEGACY SCRIPT: 跨采样率迁移（4/8/12/15 训练 → 10 迁移）。
+# 状态: 重构过渡期保留原样可运行；不要在这里新增逻辑。
+# 替代: 重构完成后由 training/ 下的统一配置入口接管。
+# ---------------------------------------------------------------------------
+
 import scipy.io as scio
 import numpy as np
 import matplotlib.pyplot as plt
@@ -15,7 +21,7 @@ from torch.utils.data import DataLoader
 from skimage.metrics import peak_signal_noise_ratio as psnr
 from skimage.metrics import structural_similarity as ssim
 
-from utils.model import Universal_LDA
+from utils.model import UniversalLDA
 
 n_phase = 15
 n_epoch = 100
@@ -23,7 +29,7 @@ n_epoch = 100
 init_seeds()
 sampling_rates = ['15', '4', '8', '10', '12']
 
-model = Universal_LDA(n_block=n_phase, anatomies=sampling_rates, channel_num=16)
+model = UniversalLDA(n_block=n_phase, anatomies=sampling_rates, channel_num=16)
 device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 
 batch_size = 2

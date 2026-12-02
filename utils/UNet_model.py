@@ -75,9 +75,9 @@ class ComplexBatchNorm2D(nn.Module):
         return torch.complex(out_real, out_imag)
     
     
-class UNet(nn.Module):
+class ComplexUNet(nn.Module):
     def __init__(self):
-        super(UNet, self).__init__()
+        super(ComplexUNet, self).__init__()
         self.conv1 = self._conv_block(1, 64)
         self.conv2 = self._conv_block(64, 128)
         self.conv3 = self._conv_layer(128, 256)
@@ -144,4 +144,10 @@ class UNet(nn.Module):
         x = torch.fft.ifft2(Fx, norm="ortho")
         
         return x
-    
+
+
+# ---------------------------------------------------------------------------
+# Deprecated aliases kept only for backward compatibility with existing notebooks.
+# Use the semantic names above in new code; delete these once notebooks are migrated.
+# ---------------------------------------------------------------------------
+UNet = ComplexUNet

@@ -1,3 +1,9 @@
+# ---------------------------------------------------------------------------
+# LEGACY SCRIPT: UMRI 互蒸馏实验（复用 utils.UMRI_model）。与 UMRI_MD.py 重复，建议后续合并。
+# 状态: 重构过渡期保留原样可运行；不要在这里新增逻辑。
+# 替代: 重构完成后由 training/ 下的统一配置入口接管。
+# ---------------------------------------------------------------------------
+
 import torch
 import torch.nn as nn
 import os
@@ -15,16 +21,16 @@ from skimage.metrics import structural_similarity as ssim
 from utils.dataset import *
 
 from utils.general import init_seeds
-from utils.UMRI_model import DnCn, UDnCn
+from utils.UMRI_model import DnCNN, UniversalDnCNN
 
 
 
 #brain_model = DnCn()
 #knee_model = DnCn()
 
-model_10 = DnCn()
-model_5 = DnCn()
-model_3 = DnCn()
+model_10 = DnCNN()
+model_5 = DnCNN()
+model_3 = DnCNN()
 device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
 mask = "cartesian"
 #acc = 5
@@ -51,7 +57,7 @@ model_3.eval()
 
 #universal_model = UDnCn(['brain', 'knee'])
 
-universal_model = UDnCn(['10', '5', '3'])
+universal_model = UniversalDnCNN(['10', '5', '3'])
 
 #universal_model.load_state_dict(torch.load(os.path.join("universal_MRI", "universal", f"{mask}_{acc}", 'model_200.pth')))
 universal_model.load_state_dict(torch.load(os.path.join("universal_MRI", "universal", f"brain_{mask}", 'model_200.pth')))

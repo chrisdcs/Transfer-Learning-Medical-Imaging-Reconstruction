@@ -1,3 +1,9 @@
+# ---------------------------------------------------------------------------
+# LEGACY SCRIPT: 多层域变换通用模型（MultiLayerUniversalLDA）。brain+knee, radial, acc=10。
+# 状态: 重构过渡期保留原样可运行；不要在这里新增逻辑。
+# 替代: 重构完成后由 training/ 下的统一配置入口接管。
+# ---------------------------------------------------------------------------
+
 import scipy.io as scio
 import numpy as np
 import matplotlib.pyplot as plt
@@ -15,7 +21,7 @@ from torch.utils.data import DataLoader
 from skimage.metrics import peak_signal_noise_ratio as psnr
 from skimage.metrics import structural_similarity as ssim
 
-from utils.model import ML_Universal_LDA#Universal_LDA
+from utils.model import MultiLayerUniversalLDA#UniversalLDA
 
 n_phase = 15
 n_epoch = 50
@@ -24,7 +30,7 @@ init_seeds()
 anatomies = ['brain', 'knee']
 query = 'cardiac'
 
-model = ML_Universal_LDA(n_block=n_phase, anatomies=anatomies, channel_num=16)
+model = MultiLayerUniversalLDA(n_block=n_phase, anatomies=anatomies, channel_num=16)
 device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 
 batch_size = 1

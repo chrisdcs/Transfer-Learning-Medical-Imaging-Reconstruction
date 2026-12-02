@@ -1,3 +1,9 @@
+# ---------------------------------------------------------------------------
+# LEGACY SCRIPT: HUMUSNet 基线。mode 分支 anatomy/sampling/dataset/domain。
+# 状态: 重构过渡期保留原样可运行；不要在这里新增逻辑。
+# 替代: 重构完成后由 training/ 下的统一配置入口接管。
+# ---------------------------------------------------------------------------
+
 from utils.humus_net import HUMUSNet
 from utils.dataset import universal_sampling_data, universal_data
 from utils.general import init_seeds

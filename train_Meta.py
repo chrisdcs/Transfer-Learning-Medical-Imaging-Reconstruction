@@ -1,3 +1,9 @@
+# ---------------------------------------------------------------------------
+# LEGACY SCRIPT: MetaWeightedLDA 训练（含脑/膝数据集切分）。mode 分支 anatomy/sampling/dataset/domain。
+# 状态: 重构过渡期保留原样可运行；不要在这里新增逻辑。
+# 替代: 重构完成后由 training/ 下的统一配置入口接管。
+# ---------------------------------------------------------------------------
+
 import torch
 import os
 import torch.nn as nn
@@ -107,7 +113,7 @@ val_loader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False)
 val_iter = iter(val_loader)
 
 
-model = Meta(
+model = MetaWeightedLDA(
     anatomies=anatomies,
     channel_num=16,
     n_block=15

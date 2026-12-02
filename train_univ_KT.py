@@ -1,3 +1,9 @@
+# ---------------------------------------------------------------------------
+# LEGACY SCRIPT: 通用模型 + 知识迁移损失（UniversalLDAWithCache / IndependentLDAWithCache 教师）。brain+knee。
+# 状态: 重构过渡期保留原样可运行；不要在这里新增逻辑。
+# 替代: 重构完成后由 training/ 下的统一配置入口接管。
+# ---------------------------------------------------------------------------
+
 import scipy.io as scio
 import numpy as np
 import matplotlib.pyplot as plt
@@ -15,7 +21,7 @@ from torch.utils.data import DataLoader
 from skimage.metrics import peak_signal_noise_ratio as psnr
 from skimage.metrics import structural_similarity as ssim
 
-from utils.model import Universal_LDA_vis, LDA_vis
+from utils.model import UniversalLDAWithCache, IndependentLDAWithCache
 
 n_phase = 15
 n_epoch = 50
@@ -23,9 +29,9 @@ n_epoch = 50
 init_seeds()
 anatomies = ['brain', 'knee']
 
-model = Universal_LDA_vis(n_block=n_phase, anatomies=anatomies)
-anatomy_model_1 = LDA_vis(n_block=n_phase)
-anatomy_model_2 = LDA_vis(n_block=n_phase)
+model = UniversalLDAWithCache(n_block=n_phase, anatomies=anatomies)
+anatomy_model_1 = IndependentLDAWithCache(n_block=n_phase)
+anatomy_model_2 = IndependentLDAWithCache(n_block=n_phase)
 device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 
 batch_size = 1

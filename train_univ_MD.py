@@ -1,3 +1,9 @@
+# ---------------------------------------------------------------------------
+# LEGACY SCRIPT: 通用模型 + 互蒸馏损失（以独立模型特征为目标）。brain+knee, acc=5。
+# 状态: 重构过渡期保留原样可运行；不要在这里新增逻辑。
+# 替代: 重构完成后由 training/ 下的统一配置入口接管。
+# ---------------------------------------------------------------------------
+
 import scipy.io as scio
 import numpy as np
 import matplotlib.pyplot as plt
@@ -15,7 +21,7 @@ from torch.utils.data import DataLoader
 from skimage.metrics import peak_signal_noise_ratio as psnr
 from skimage.metrics import structural_similarity as ssim
 
-from utils.model import Universal_LDA, LDA
+from utils.model import UniversalLDA, IndependentLDA
 
 n_phase = 15
 n_epoch = 50
@@ -27,8 +33,8 @@ init_seeds()
 anatomies = ['brain', 'knee']#, 'cardiac']
 #query = 'cardiac'
 device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-brain_model = LDA(n_block=n_phase, channel_num=16)
-knee_model = LDA(n_block=n_phase, channel_num=16)
+brain_model = IndependentLDA(n_block=n_phase, channel_num=16)
+knee_model = IndependentLDA(n_block=n_phase, channel_num=16)
 
 brain_model.load_state_dict(torch.load(
     f'universal_LDA/brain/checkpoints_{acc}_sampling_{mask}/checkpoint.pth'))
@@ -36,7 +42,7 @@ knee_model.load_state_dict(torch.load(
     f'universal_LDA/knee/checkpoints_{acc}_sampling_{mask}/checkpoint.pth'))
 brain_model.to(device)
 knee_model.to(device)
-model = Universal_LDA(n_block=n_phase, anatomies=anatomies, channel_num=16)
+model = UniversalLDA(n_block=n_phase, anatomies=anatomies, channel_num=16)
 
 
 batch_size = 1
