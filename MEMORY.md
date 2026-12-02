@@ -38,12 +38,15 @@
    - `trainer.py`：统一 phase / epoch 训练循环
    - `experiments/`：空注册表
    - `run.py`：统一入口，`python run.py --list`
+4. 服务器端验证通过：
+   - 真实数据管线（`anatomy_data` / `universal_data` / transfer test）正常
+   - `IndependentLDA` / `UniversalLDA` 在 128x128 上前向 + 反向正常
 
 ## 未完成
 
 - 尚未迁移任何实验到 `training/experiments/`
-- 尚未做真实训练验证（服务器当前无 GPU，处于无卡模式）
-- 数据（本地 `data/` 10.8G）尚未上传到服务器
+- 尚未做完整 256x256 训练验证：无卡模式容器内存上限 2GB，256x256 会 OOM，需切 GPU 模式
+- 完整数据（本地 `data/` 10.8G）尚未上传，服务器只有裁剪后的验证子集
 
 ## 环境
 
@@ -52,14 +55,24 @@
 - 服务器代码路径：`/root/work/TL-MRI`
 - 服务器 Python：`/root/miniconda3/bin/python`（torch 2.7.0+cu128，当前无 GPU）
 - 服务器已装 `scikit-image`；`mamba_ssm` 未装
+- 无卡模式：cgroup 内存上限 2GB（`/sys/fs/cgroup/memory.max`），256x256 模型在 CPU 上会 OOM
+
+## 数据
+
+服务器 `/root/work/TL-MRI/data/` 只放验证子集：每个 `.mat` 取前 20 个切片（256x256），
+共 brain / knee / prostate / cardiac 的 train+test 8 个文件，约 211MB。
+
+完整数据仍在本地 `data/`（约 10.8G，已被 `.gitignore` 忽略），真正训练时再传全量。
 
 ## 同步方式
 
-服务器无法访问 GitHub。已在服务器建立裸仓库 `/root/git/TL-MRI.git`。
+服务器**直连** GitHub 会超时；先执行 `source /etc/network_turbo`（AutoDL 学术加速）即可访问 GitHub。
+本地↔服务器同步不依赖 GitHub，使用服务器裸仓库 `/root/git/TL-MRI.git`：
 
 - 本地推送：`git push server <branch>`
 - 服务器拉取：`cd /root/work/TL-MRI && git pull`
 - 服务器提交后推送：`git push`（origin 指向服务器裸仓库）
+- 需要读 GitHub 时先 `source /etc/network_turbo`
 
 ## 约定
 
