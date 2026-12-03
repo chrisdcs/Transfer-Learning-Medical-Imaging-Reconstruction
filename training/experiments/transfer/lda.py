@@ -1,12 +1,12 @@
-"""迁移自 transfer*.py：预训练模型在新域上微调（迁移学习）。
+"""迁移自 transfer*.py：UniversalLDA 预训练模型在新域上微调（迁移学习）。
 
-统一结构：加载预训练权重 ->（LDA 类）冻结源域层 -> 在目标域数据上训练。
+统一结构：加载预训练权重 -> 冻结源域层（freeze_layers）-> 在目标域数据上训练。
 各入口对应旧脚本:
 - transfer_lda      <- transfer.py / transfer_init.py（UniversalLDA + add_anatomy）
 - transfer_sampling <- transfer_sampling.py（跨采样率，目标率 '10' 已在模型里）
 - transfer_split    <- transfer_split.py（配对增广：全视图 + 两个半 mask 视图）
-- transfer_unet     <- transfer_UNet.py（ComplexUNet，全量微调）
-- transfer_humus    <- transfer_HUMUS.py（HUMUSNet，全量微调，无 scheduler）
+
+UNet / HUMUS-Net 的微调在同级 unet.py / humus.py。
 """
 import numpy as np
 import torch
@@ -14,15 +14,13 @@ from skimage.metrics import peak_signal_noise_ratio as psnr
 from torch.utils.data import DataLoader
 
 from training.config import TrainConfig
-from training.trainer import run_epoch_training, run_phase_training
+from training.trainer import run_phase_training
 from utils.checkpoint import load_ckpt
 from utils.dataset import AnatomyDataset, SplitDataset, collate_dict
 from utils.general import init_seeds
-from utils.humus_net import HUMUSNet
 from utils.model import UniversalLDA
-from utils.UNet_model import ComplexUNet
 
-from . import register
+from .. import register
 
 
 def freeze_layers(model, frozen_names):
@@ -175,57 +173,3 @@ def main_split(anatomies=('brain', 'knee'), target='prostate', acc=5,
                       batch_size=batch_size, lr=lr, gamma=gamma)
     return run_phase_training(model, loader, optimizer, scheduler, cfg,
                               make_split_step(device, target), device=device)
-
-
-@register('transfer_unet')
-def main_unet(anatomy='fastMRI', acc=5, mask='cartesian', n_samples=40,
-              ckpt_path='UNet/universal/cross_dataset/checkpoints_imagenet_cartesian/checkpoint.pth',
-              n_epoch=100, batch_size=1, lr=1e-5, seed=0, device=None):
-    """transfer_UNet.py：ComplexUNet 全量微调。"""
-    init_seeds(seed)
-    device = device or torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-
-    model = ComplexUNet()
-    model.to(device)
-    load_ckpt(model, ckpt_path, device)
-
-    dataset = AnatomyDataset(f'data/{anatomy}/{anatomy}_singlecoil_train.mat',
-                             acc=acc, n=n_samples, mask_type=mask)
-    loader = DataLoader(dataset, batch_size=batch_size, shuffle=True,
-                        collate_fn=collate_dict)
-    optimizer = torch.optim.Adam(model.parameters(), lr=lr)
-    scheduler = torch.optim.lr_scheduler.StepLR(optimizer, step_size=10, gamma=0.9)
-
-    from training.experiments.unet import make_unet_step
-    save_dir = f"UNet/{anatomy}/checkpoints_transfer_{acc}_sampling_{mask}_samples_{n_samples}"
-    cfg = TrainConfig(save_dir=save_dir, n_epoch=n_epoch,
-                      batch_size=batch_size, lr=lr, gamma=0.9, lr_step_size=10)
-    return run_epoch_training(model, loader, optimizer, scheduler, cfg,
-                              make_unet_step(device), device=device)
-
-
-@register('transfer_humus')
-def main_humus(anatomy='fastMRI', acc=5, mask='cartesian', n_samples=40,
-               ckpt_path='HUMUS_Net/universal/cross_dataset/checkpoints_imagenet_cartesian/checkpoint.pth',
-               n_epoch=50, batch_size=2, lr=1e-5, seed=0, device=None):
-    """transfer_HUMUS.py：HUMUSNet 全量微调（旧脚本无 scheduler，用 gamma=1 占位）。"""
-    init_seeds(seed)
-    device = device or torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-
-    model = HUMUSNet()
-    model.to(device)
-    load_ckpt(model, ckpt_path, device)
-
-    dataset = AnatomyDataset(f'data/{anatomy}/{anatomy}_singlecoil_train.mat',
-                             acc=acc, n=n_samples, mask_type=mask)
-    loader = DataLoader(dataset, batch_size=batch_size, shuffle=True,
-                        collate_fn=collate_dict)
-    optimizer = torch.optim.Adam(model.parameters(), lr=lr)
-    scheduler = torch.optim.lr_scheduler.StepLR(optimizer, step_size=1, gamma=1.0)
-
-    from training.experiments.humus import make_humus_step
-    save_dir = f"HUMUS_Net/{anatomy}/checkpoints_transfer_{acc}_{mask}_samples_{n_samples}"
-    cfg = TrainConfig(save_dir=save_dir, n_epoch=n_epoch,
-                      batch_size=batch_size, lr=lr, gamma=1.0)
-    return run_epoch_training(model, loader, optimizer, scheduler, cfg,
-                              make_humus_step(device), device=device)

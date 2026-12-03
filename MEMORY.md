@@ -49,6 +49,11 @@
 - 迁移微调：`transfer_lda`（合并旧 transfer.py + transfer_init.py）、
   `transfer_sampling`、`transfer_split`、`transfer_unet`、`transfer_humus`
 
+文件布局（已拆成两个子包，`load_all()` 递归导入两个子包，注册名不变）：
+- `training/experiments/train/`：从头训练，每个实验一个文件
+- `training/experiments/transfer/`：微调，按模型分 `lda.py`（lda / sampling / split + `freeze_layers`）、
+  `unet.py`、`humus.py`；UNet / HUMUS 的单 batch 步骤懒导入自 `train/unet.py`、`train/humus.py`
+
 对齐方式：旧循环 vs 新管线逐 batch 比 loss + 最终参数，除 HUMUS 外全部逐位一致；
 HUMUS 的 backward 本身非确定（oneDNN），按 allclose 判定。
 带 tag bug 的实验（univ / umri / univ_init_weights）对齐时在新 Dataset 上临时覆盖成
@@ -62,7 +67,7 @@ legacy 循环标签以证明逐位等价，真实实验用正确标签。
 ### 4. transfer 用法
 
 - `python run.py transfer_lda` 默认 = 旧 transfer_init.py（brain/knee→prostate，acc=5，n=100）
-- 换配置直接调函数：`from training.experiments.transfer import run_lda; run_lda(target='cardiac', ckpt_path='...')`
+- 换配置直接调函数：`from training.experiments.transfer.lda import run_lda; run_lda(target='cardiac', ckpt_path='...')`
 - `transfer_sampling`（4/8/12/15→10）、`transfer_split`（配对增广）、
   `transfer_unet` / `transfer_humus`（imagenet→fastMRI 40 张）均复刻旧脚本默认。
 
@@ -75,12 +80,37 @@ legacy 循环标签以证明逐位等价，真实实验用正确标签。
    不经过有 tag bug 的 `universal_data`，论文评估数字不受影响。
    notebook 已知问题：cell 13 没重置 PSNR_list（均值混入 cell 12 的结果）、
    cell 20 的 4 个 PSNR 是手敲的、mask 随机且无 seed 不可精确复现。
-   步骤：① 写 `eval/evaluate.py`（`evaluate(model, loader, predict_fn, device, seed)`，
-   用本地 checkpoint 和 notebook 输出对量级）② 重写 universal.ipynb 为第一个 eval 脚本
-   ③ 把 `training/experiments/` 拆成 `train/` 和 `transfer/` 两个子包（纯移动，放最后）。
+   步骤：① `eval/evaluate.py` 已完成（`evaluate(model, loader, predict_fn, device, seed)`，
+   `lda_predict(device, tag)`），与 notebook 输出逐切片对上 ② `eval/experiments/universal.py`
+   已完成：22 条评估按 cell 顺序列成 ENTRIES，`python -m eval.experiments.universal
+   [--only 名字子串] [--limit N]`，结果写 `results/universal.csv` + `_per_slice.json`，
+   `--only` 与已有结果合并；本地只有 12 条的 checkpoint，其余标 status=missing
+   ③ `eval/experiments/common.py` 已抽出（`Entry`、`run_entry`、`run_table`），
+   每个 notebook 只写 ENTRIES 表 + `build_model`；`eval/evaluate.py` 的 predict 函数：
+   `lda_predict` / `unet_predict` / `humus_predict` / `umri_predict`，
+   `evaluate(..., bn_train=False)` 见下
+   ④ `eval/experiments/cross_dataset.py` 已完成：5 条（HUMUS-Net / LDA / UNet / Meta / UDnCn，
+   都在 imagenet 测试集 acc=5 cartesian），checkpoint 本地都在，`--limit 20` 量级全部对上
+   ⑤ `training/experiments/` 已拆成 `train/` 和 `transfer/`（纯移动，函数体与拆分前逐字符一致，
+   `python run.py --list` 仍是 17 个）。
+   **cross_dataset.ipynb 两处代码与保存的输出不符**：cell 8（UNet）加载后没调 `model.eval()`，
+   BatchNorm 用的是 batch 统计量，保存的 31.37 / 0.899 是 train 模式的数；eval 模式约低
+   0.5-0.7 dB。脚本里该条 `bn_train=True` 照搬 notebook，改成 `False` 即用 running stats
+   （待用户定哪个算论文口径）。cell 14 写的是 `UDnCn(["imagenet"])`，但 checkpoint 含
+   cifar10 的分支，按原写法 strict 加载会报错；脚本按 `('imagenet', 'cifar10')` 构造，前向不受影响。
+   **universal.ipynb 有两处保存的输出与代码不符**：cell 10（现在加载的 start_3 checkpoint
+   在 phase 15 下是 37.05 / 0.957，notebook 写的是 29.90 / 0.850，原因未查明）、
+   cell 12（代码加载 sigma_0.1 checkpoint 得 24.87 / 0.524，notebook 的 36.94 / 0.952
+   对应的是 `brain/checkpoints_5_sampling_cartesian_phase_15`）。论文若引用了这两个数需核对。
+   CPU 上每条 200 切片约 4 分钟，抽查用 `--limit 20`。
    笛卡尔 mask 随机，只能对量级；radial 若确定性可逐位对。
    本地可编辑/执行 ipynb（nbformat 编辑、jupyter nbconvert --execute），
    且本地有数据和大部分 checkpoint，可在 CPU 上小规模验证。
+   本地 CPU 进程内存上限较低：LDA 训练 batch=2 会 OOM / 崩溃（access violation），
+   冒烟用 batch=1。下一个待迁：small_data_ablation、Meta、universal_sampling、
+   initialization_h、universal_MRI、UNet-Transfer、HUMUS-Net、test、verification（评估类）；
+   paper_figs、figures_siam 是画图；first_look / Mamba / VMamba_U_LDA / model_KT /
+   model_distilation / analysis 是探索类（分类未逐一核实）。
 2. **删旧代码**：`utils/dataset.py` 上半区的旧函数 + 已迁移的旧 train/transfer 脚本
    （等 notebook 迁完）。先 commit 当前改动再删，留回退点。
 3. **GPU 完整验证**：本地 CPU 只做了裁小对齐（n=2~4、1 phase、1 epoch），

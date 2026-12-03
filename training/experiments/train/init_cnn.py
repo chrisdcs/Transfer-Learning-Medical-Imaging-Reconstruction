@@ -19,7 +19,7 @@ from training.trainer import run_epoch_training
 from utils.general import init_seeds
 from utils.model import InitCNN, complex_mse_loss
 
-from . import register
+from .. import register
 
 
 class ZippedBatchesLoader:

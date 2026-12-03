@@ -17,7 +17,7 @@ from training.trainer import run_phase_training
 from utils.general import init_seeds
 from utils.model import UniversalLDA
 
-from . import register
+from .. import register
 
 
 class ZippedTaggedLoader:

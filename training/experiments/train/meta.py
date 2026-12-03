@@ -25,7 +25,7 @@ from utils.dataset import (
 from utils.general import init_seeds
 from utils.model import MetaWeightedLDA
 
-from . import register
+from .. import register
 
 
 def ensure_meta_split(anatomy):

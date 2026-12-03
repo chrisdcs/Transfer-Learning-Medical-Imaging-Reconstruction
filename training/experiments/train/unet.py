@@ -17,7 +17,7 @@ from training.trainer import run_epoch_training
 from utils.general import init_seeds
 from utils.UNet_model import ComplexUNet
 
-from . import register
+from .. import register
 
 
 def make_unet_step(device):
