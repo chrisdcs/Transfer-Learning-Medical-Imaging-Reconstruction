@@ -41,15 +41,14 @@ figures/  notebooks/(+archive/)  trained_models/{lda,unet,humus_net,meta,umri}  
 | meta | 6 | 3 | 已导入 |
 | unet_transfer | 7 | 4 | 已导入 |
 | humus_net | 7 | 5 | 跑过 limit 2 |
-| initialization_h | — | — | **未迁移** |
 
 ## 下一步
 
-1. `initialization_h.ipynb` 迁移（唯一没做的评估 notebook）。
-2. 把 `universal_mri.py` 里的本地 `dncn_predict` 并入 `eval/evaluate.py`（DnCn: `model(im,k,mask)`，abs+clamp）。
-3. 其余 7 个脚本各抽查 2 条 `--limit 20` 对量级（笛卡尔 mask 随机，只能对 ±0.5 dB）。
-4. 跑全量写 `results/`，作论文数字。
-5. 服务器同步：checkpoint 也要挪成 trained_models/（命令见下），`git pull` 后验证。
+1. ~~`initialization_h.ipynb` 迁移~~：已确认该 notebook 只做参数查看 / 手动权重混合，无评估内容，**已删除**。
+2. ~~把 `universal_mri.py` 里的本地 `dncn_predict` 并入 `eval/evaluate.py`~~：**已完成**，`universal_mri.py` 改用 import。
+3. ~~评估脚本各抽查 2 条 `--limit 20` 对量级~~：**已完成**，8 个脚本全部无报错、量级正常（PSNR 24–37 dB），刚重构的 universal_mri 也通过。
+4. 跑全量写 `results/`，作论文数字。**暂缓**——本机 CPU 慢，等上服务器再跑。
+5. 服务器同步：checkpoint 也要挪成 trained_models/（命令见下），`git pull` 后验证。**暂缓**——等上服务器时一起做。
 
 ## notebook 已知问题（迁移时以代码为准，已在各脚本注释）
 

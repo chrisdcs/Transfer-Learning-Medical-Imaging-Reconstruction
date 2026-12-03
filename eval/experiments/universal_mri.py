@@ -31,7 +31,7 @@ notebook 里是十几段"建模型 → 加载 checkpoint → 逐切片算 PSNR/S
 """
 import torch
 
-from eval.evaluate import umri_predict
+from eval.evaluate import dncn_predict, umri_predict
 from eval.experiments.common import Entry, run_table
 from utils.checkpoint import load_ckpt
 from utils.UMRI_model import DnCn, UDnCn
@@ -104,16 +104,6 @@ ENTRIES = [
           'trained_models/umri/universal/cross_domain/checkpoints_5_cartesian/model_200.pth',
           'cifar10', 5, 1000, 'cartesian', 'umri', ('cifar10', 'imagenet'), tag='cifar10'),
 ]
-
-
-def dncn_predict(device):
-    """DnCn：forward(im, k, mask)，输出 abs 后 clamp 到 [0, 1]（与 notebook 一致）。"""
-
-    def predict(model, batch):
-        return torch.abs(model(batch['im_input'].to(device), batch['k_input'].to(device),
-                               batch['mask'].to(device))).clamp(0, 1)
-
-    return predict
 
 
 def build_model(entry, device):

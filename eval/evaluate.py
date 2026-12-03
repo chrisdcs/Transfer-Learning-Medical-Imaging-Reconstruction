@@ -59,6 +59,16 @@ def umri_predict(device, tag):
     return predict
 
 
+def dncn_predict(device):
+    """DnCn：forward(im, k, mask)，输出 abs 后 clamp 到 [0, 1]（与 notebook 一致）。"""
+
+    def predict(model, batch):
+        return torch.abs(model(batch['im_input'].to(device), batch['k_input'].to(device),
+                               batch['mask'].to(device))).clamp(0, 1)
+
+    return predict
+
+
 def evaluate(model, loader, predict_fn, device=None, seed=0, phase=None,
              max_batches=None, log=print):
     """返回 dict:
