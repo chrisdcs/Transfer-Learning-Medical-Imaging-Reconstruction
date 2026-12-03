@@ -20,7 +20,7 @@ from utils.model import IndependentLDA, UniversalLDA
 
 N_PHASE = 15  # notebook 里所有模型都是 n_block=15
 
-# kind: ind: IndependentLDA | univ: UniversalLDA | mamba: Mamba_LDA
+# kind: ind: IndependentLDA | univ: UniversalLDA
 ENTRIES = [
     Entry('brain_univ_init_cart', '9-10',
           'trained_models/lda/universal_init_weights/checkpoints_5_sampling_cartesian_start_3/checkpoint.pth',
@@ -44,9 +44,6 @@ ENTRIES = [
     Entry('prostate_ind_cart_n200', '23-24',
           'trained_models/lda/prostate/checkpoints_5_sampling_cartesian_200/checkpoint.pth',
           'prostate', 5, 200, 'cartesian'),
-    Entry('brain_mamba_10r', '25-28',
-          'trained_models/lda/brain/checkpoints_Mamba_10_sampling_radial_inexact/checkpoint.pth',
-          'brain', 5, 200, 'cartesian', 'mamba'),
     Entry('knee_univ_init_radial', '29-30',
           'trained_models/lda/universal_init_weights/checkpoints_5_sampling_radial_start_3/checkpoint.pth',
           'knee', 5, 200, 'radial', 'univ', ('brain', 'knee'), tag='knee'),
@@ -102,10 +99,6 @@ def build_model(entry, device):
         if entry.add_anatomy:
             model.add_anatomy(entry.add_anatomy, out_feats=16)
         predict = lda_predict(device, entry.tag)
-    elif entry.kind == 'mamba':
-        from utils.model1 import Mamba_LDA  # 需要 mamba_ssm，用到时才导入
-        model = Mamba_LDA(n_block=N_PHASE, channel_num=16)
-        predict = lda_predict(device)
     else:
         raise ValueError(f'未知模型类型: {entry.kind}')
     model.to(device)

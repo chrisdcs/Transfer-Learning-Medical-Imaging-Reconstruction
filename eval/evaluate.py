@@ -16,7 +16,7 @@ from utils.metrics import psnr_ssim
 def lda_predict(device, tag=None):
     """LDA 家族的前向：输出取最后一层，abs 后 clamp 到 [0, 1]。
 
-    tag=None 用于 IndependentLDA（及同签名的 Mamba_LDA 等）；
+    tag=None 用于 IndependentLDA；
     UniversalLDA 需要传解剖名 / 采样率，如 tag='brain'。
     """
 
