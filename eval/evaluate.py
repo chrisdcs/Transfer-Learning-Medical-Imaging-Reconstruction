@@ -60,19 +60,17 @@ def umri_predict(device, tag):
 
 
 def evaluate(model, loader, predict_fn, device=None, seed=0, phase=None,
-             max_batches=None, log=print, bn_train=False):
+             max_batches=None, log=print):
     """返回 dict:
         psnr / ssim         逐切片指标列表（按 loader 顺序）
         psnr_mean / psnr_std / ssim_mean / ssim_std
     phase: 给定则先 model.set_PhaseNo(phase)；None 表示用模型当前的 phase。
     seed: 笛卡尔 mask 在 Dataset 里随机生成，固定种子保证同一 checkpoint 可复现。
     max_batches: 只评估前几个 batch（快速检查用）。
-    bn_train: True 时保持 train 模式，BatchNorm 用 batch 统计量而不是 running stats。
-        用于复现 notebook 里没调 model.eval() 的 cell（如 cross_dataset.ipynb 的 UNet）。
     """
     device = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model.to(device)
-    model.train(bn_train)
+    model.eval()
     if phase is not None:
         model.set_PhaseNo(phase)
 

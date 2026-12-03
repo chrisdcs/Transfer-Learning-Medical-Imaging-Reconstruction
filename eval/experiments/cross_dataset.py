@@ -4,9 +4,10 @@ notebook 里每段都是"建模型 → 加载 checkpoint → 逐切片算 PSNR/S
 这里按 cell 顺序列成一张表（ENTRIES），一个脚本跑完，结果写到 results/。
 跑表 / 写文件的流程在 eval/experiments/common.py。
 
-本 notebook 特有的差异:
+与 notebook 的差异:
 - 后处理按 notebook 原样保留：HUMUS-Net / UNet 只取 abs、不 clamp 到 [0, 1]，其余 clamp
-- UNet 那段 notebook 没调 model.eval()，BatchNorm 用 batch 统计量；这里用 bn_train=True 照搬
+- UNet：notebook cell 8 加载后没调 model.eval()，BatchNorm 用的是 batch 统计量（31.37 / 0.899）。
+  这里统一用 eval 模式（running stats），比 notebook 低约 0.5-0.7 dB
 - UDnCn 按 checkpoint 实际的 anatomies（imagenet + cifar10）构造，见 ENTRIES 里的说明
 
 用法:
@@ -32,12 +33,9 @@ ENTRIES = [
     Entry('imagenet_ind_800', '5-7',
           'universal_LDA/imagenet/checkpoints_5_sampling_cartesian_phase_15_samples_800/checkpoint.pth',
           'imagenet', 5, 200, 'cartesian'),
-    # notebook cell 8 加载后没调 model.eval()：UNet 的 BatchNorm 用的是 batch 统计量（train 模式）。
-    # 这里照搬（bn_train=True）以复现 notebook 的数字；改成 False 即用 running stats，
-    # 前 20 个切片约低 0.5-0.7 dB（30.93 vs 31.68）
     Entry('imagenet_unet', '8-10',
           'UNet/universal/cross_dataset/checkpoints_imagenet_cartesian/checkpoint.pth',
-          'imagenet', 5, 200, 'cartesian', 'unet', bn_train=True),
+          'imagenet', 5, 200, 'cartesian', 'unet'),
     Entry('imagenet_meta', '11-13',
           'Meta/universal/cross_dataset/imagenet_cartesian_5/checkpoint.pth',
           'imagenet', 5, 200, 'cartesian', 'meta', ('imagenet',), tag='imagenet'),

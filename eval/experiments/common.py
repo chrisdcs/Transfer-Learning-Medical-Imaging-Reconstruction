@@ -36,7 +36,6 @@ class Entry:
     add_anatomy: str = None  # UniversalLDA 构造后再 add_anatomy 的目标域
     tag: str = None          # 前向用的 tag（UniversalLDA / Meta / UDnCn）
     phase: int = None        # None 表示用模型默认 phase（= n_block）
-    bn_train: bool = False   # True: BatchNorm 用 batch 统计量（notebook 那段没调 model.eval()）
 
 
 FIELDS = ['name', 'cells', 'kind', 'ckpt', 'test', 'acc', 'mask', 'n', 'n_eval', 'phase',
@@ -60,7 +59,7 @@ def run_entry(entry, device, build_model, limit=None):
                              acc=entry.acc, n=entry.n, mask_type=entry.mask)
     loader = DataLoader(dataset, batch_size=1, shuffle=False, collate_fn=collate_dict)
     res = evaluate(model, loader, predict, device=device, phase=entry.phase,
-                   max_batches=limit, log=None, bn_train=entry.bn_train)
+                   max_batches=limit, log=None)
     del model
 
     row.update(status='ok', n_eval=len(res['psnr']), **{k: res[k] for k in

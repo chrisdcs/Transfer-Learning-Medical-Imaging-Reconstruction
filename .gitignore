@@ -7,5 +7,8 @@
 *.pdf
 *.pt
 *.ipynb
+*.baiduyun.p.downloading
 data/
-universal.ipynb
+trained_models/
+.vscode/
+.screenshots/

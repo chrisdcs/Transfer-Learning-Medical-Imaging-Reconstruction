@@ -87,16 +87,15 @@ legacy 循环标签以证明逐位等价，真实实验用正确标签。
    `--only` 与已有结果合并；本地只有 12 条的 checkpoint，其余标 status=missing
    ③ `eval/experiments/common.py` 已抽出（`Entry`、`run_entry`、`run_table`），
    每个 notebook 只写 ENTRIES 表 + `build_model`；`eval/evaluate.py` 的 predict 函数：
-   `lda_predict` / `unet_predict` / `humus_predict` / `umri_predict`，
-   `evaluate(..., bn_train=False)` 见下
+   `lda_predict` / `unet_predict` / `humus_predict` / `umri_predict`
    ④ `eval/experiments/cross_dataset.py` 已完成：5 条（HUMUS-Net / LDA / UNet / Meta / UDnCn，
    都在 imagenet 测试集 acc=5 cartesian），checkpoint 本地都在，`--limit 20` 量级全部对上
    ⑤ `training/experiments/` 已拆成 `train/` 和 `transfer/`（纯移动，函数体与拆分前逐字符一致，
    `python run.py --list` 仍是 17 个）。
    **cross_dataset.ipynb 两处代码与保存的输出不符**：cell 8（UNet）加载后没调 `model.eval()`，
    BatchNorm 用的是 batch 统计量，保存的 31.37 / 0.899 是 train 模式的数；eval 模式约低
-   0.5-0.7 dB。脚本里该条 `bn_train=True` 照搬 notebook，改成 `False` 即用 running stats
-   （待用户定哪个算论文口径）。cell 14 写的是 `UDnCn(["imagenet"])`，但 checkpoint 含
+   0.5-0.7 dB。**用户决定统一用 eval 模式**，脚本里 UNet 这条会比 notebook / 论文里的数低，
+   论文若引用了 31.37 需要重跑更新。cell 14 写的是 `UDnCn(["imagenet"])`，但 checkpoint 含
    cifar10 的分支，按原写法 strict 加载会报错；脚本按 `('imagenet', 'cifar10')` 构造，前向不受影响。
    **universal.ipynb 有两处保存的输出与代码不符**：cell 10（现在加载的 start_3 checkpoint
    在 phase 15 下是 37.05 / 0.957，notebook 写的是 29.90 / 0.850，原因未查明）、
