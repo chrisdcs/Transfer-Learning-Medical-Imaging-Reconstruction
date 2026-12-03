@@ -92,7 +92,7 @@ def run_single(anatomy='brain', acc=10, n_samples=400, n_epoch=100,
     optimizer = torch.optim.Adam(model.parameters(), lr=lr)
     scheduler = torch.optim.lr_scheduler.StepLR(optimizer, step_size=1, gamma=0.7)
 
-    cfg = TrainConfig(save_dir=f"universal_LDA/{anatomy}/initNet_{acc}",
+    cfg = TrainConfig(save_dir=f"trained_models/lda/{anatomy}/initNet_{acc}",
                       n_epoch=n_epoch, batch_size=batch_size, lr=lr, gamma=0.7)
     return run_epoch_training(model, loaders[0], optimizer, scheduler, cfg,
                               make_init_step(device), device=device,
@@ -112,7 +112,7 @@ def run_multi(anatomy='brain', accs=(4, 8, 12, 15, 10), n_samples=200,
     optimizer = torch.optim.Adam(model.parameters(), lr=lr)
     scheduler = torch.optim.lr_scheduler.StepLR(optimizer, step_size=1, gamma=0.7)
 
-    cfg = TrainConfig(save_dir=f"universal_LDA/{anatomy}/initNet",
+    cfg = TrainConfig(save_dir=f"trained_models/lda/{anatomy}/initNet",
                       n_epoch=n_epoch, batch_size=batch_size, lr=lr, gamma=0.7)
     return run_epoch_training(model, loader, optimizer, scheduler, cfg,
                               make_init_net_step(device), device=device,

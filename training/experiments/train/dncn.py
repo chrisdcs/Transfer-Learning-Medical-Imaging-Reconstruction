@@ -55,19 +55,19 @@ def run(mode='domain', acc=5, mask='cartesian',
     if mode == 'anatomy':
         dataset = AnatomyDataset('data/prostate/prostate_singlecoil_train.mat',
                                  acc=acc, n=40, mask_type=mask)
-        save_dir = f"universal_MRI/prostate/cross_anatomy/checkpoints_{acc}_{mask}_samples_40"
+        save_dir = f"trained_models/umri/prostate/cross_anatomy/checkpoints_{acc}_{mask}_samples_40"
     elif mode == 'sampling':
         dataset = UniversalSamplingDataset('data/brain/brain_singlecoil_train.mat',
                                            [10, 5, 3.33], mask_type=mask)
-        save_dir = f"universal_MRI/10/cross_sampling/checkpoints_10_{mask}_samples_100"
+        save_dir = f"trained_models/umri/10/cross_sampling/checkpoints_10_{mask}_samples_100"
     elif mode == 'dataset':
         dataset = AnatomyDataset('data/stanford/stanford_singlecoil_train.mat',
                                  acc=acc, n=100, mask_type=mask)
-        save_dir = f"universal_MRI/stanford/cross_dataset/checkpoints_stanford_{mask}_samples_100"
+        save_dir = f"trained_models/umri/stanford/cross_dataset/checkpoints_stanford_{mask}_samples_100"
     elif mode == 'domain':
         dataset = AnatomyDataset('data/cifar10/cifar10_singlecoil_train.mat',
                                  acc=acc, n=400, mask_type=mask)
-        save_dir = f"universal_MRI/cifar10/cross_domain/checkpoints_cifar10_{mask}_samples_400"
+        save_dir = f"trained_models/umri/cifar10/cross_domain/checkpoints_cifar10_{mask}_samples_400"
     else:
         raise ValueError(f"mode 只支持 anatomy/sampling/dataset/domain，收到 {mode!r}")
 

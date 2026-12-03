@@ -77,7 +77,7 @@ def run(mode='domain', acc=5, mask='cartesian', n_train=400, n_val=100,
         val_files = [f'data/{a}/Meta_{a}_singlecoil_val.mat' for a in anatomies]
         train_dataset = UniversalDataset(train_files, acc=acc, n=n_train, mask_type=mask)
         val_dataset = UniversalDataset(val_files, acc=acc, n=n_val, mask_type=mask)
-        save_dir = f"Meta/universal/cross_anatomy/checkpoints_{acc}_{mask}"
+        save_dir = f"trained_models/meta/universal/cross_anatomy/checkpoints_{acc}_{mask}"
     elif mode == 'sampling':
         anatomies = ['10', '5', '3']
         ensure_meta_split('brain')
@@ -85,19 +85,19 @@ def run(mode='domain', acc=5, mask='cartesian', n_train=400, n_val=100,
             'data/brain/Meta_brain_singlecoil_train.mat', [10, 5, 3.33], mask_type=mask)
         val_dataset = UniversalSamplingDataset(
             'data/brain/Meta_brain_singlecoil_val.mat', [10, 5, 3.33], mask_type=mask)
-        save_dir = f"Meta/universal/cross_sampling/checkpoints_brain_{mask}"
+        save_dir = f"trained_models/meta/universal/cross_sampling/checkpoints_brain_{mask}"
     elif mode == 'dataset':
         anatomies = ['imagenet']
         file = 'data/imagenet/imagenet_singlecoil_train.mat'
         train_dataset = UniversalDataset([file], acc=acc, n=800, mask_type=mask)
         val_dataset = UniversalDataset([file], acc=acc, n=100, mask_type=mask)
-        save_dir = f"Meta/universal/cross_dataset/imagenet_{mask}_{acc}"
+        save_dir = f"trained_models/meta/universal/cross_dataset/imagenet_{mask}_{acc}"
     elif mode == 'domain':
         anatomies = ['imagenet', 'cifar10']
         files = [f'data/{a}/{a}_singlecoil_train.mat' for a in anatomies]
         train_dataset = UniversalDataset(files, acc=acc, n=n_train, mask_type=mask)
         val_dataset = UniversalDataset(files, acc=acc, n=n_val, mask_type=mask)
-        save_dir = f"Meta/universal/cross_domain/checkpoints_{acc}_{mask}"
+        save_dir = f"trained_models/meta/universal/cross_domain/checkpoints_{acc}_{mask}"
     else:
         raise ValueError(f"mode 只支持 anatomy/sampling/dataset/domain，收到 {mode!r}")
 

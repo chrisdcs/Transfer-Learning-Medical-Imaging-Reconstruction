@@ -18,7 +18,7 @@ from .. import register
 
 @register('transfer_unet')
 def main_unet(anatomy='fastMRI', acc=5, mask='cartesian', n_samples=40,
-              ckpt_path='UNet/universal/cross_dataset/checkpoints_imagenet_cartesian/checkpoint.pth',
+              ckpt_path='trained_models/unet/universal/cross_dataset/checkpoints_imagenet_cartesian/checkpoint.pth',
               n_epoch=100, batch_size=1, lr=1e-5, seed=0, device=None):
     """transfer_UNet.py：ComplexUNet 全量微调。"""
     init_seeds(seed)
@@ -36,7 +36,7 @@ def main_unet(anatomy='fastMRI', acc=5, mask='cartesian', n_samples=40,
     scheduler = torch.optim.lr_scheduler.StepLR(optimizer, step_size=10, gamma=0.9)
 
     from training.experiments.train.unet import make_unet_step
-    save_dir = f"UNet/{anatomy}/checkpoints_transfer_{acc}_sampling_{mask}_samples_{n_samples}"
+    save_dir = f"trained_models/unet/{anatomy}/checkpoints_transfer_{acc}_sampling_{mask}_samples_{n_samples}"
     cfg = TrainConfig(save_dir=save_dir, n_epoch=n_epoch,
                       batch_size=batch_size, lr=lr, gamma=0.9, lr_step_size=10)
     return run_epoch_training(model, loader, optimizer, scheduler, cfg,

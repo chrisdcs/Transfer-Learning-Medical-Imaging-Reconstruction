@@ -92,7 +92,7 @@ def run_lda(anatomies=('brain', 'knee'), target='prostate', acc=5, mask='cartesi
     model.add_anatomy(target, 16)
     model.to(device)
     ckpt_path = ckpt_path or \
-        f'universal_LDA/universal/checkpoints_{acc}_sampling_{mask}/checkpoint.pth'
+        f'trained_models/lda/universal/checkpoints_{acc}_sampling_{mask}/checkpoint.pth'
     load_ckpt(model, ckpt_path, device, strict=False)
     freeze_layers(model, list(anatomies))
 
@@ -104,7 +104,7 @@ def run_lda(anatomies=('brain', 'knee'), target='prostate', acc=5, mask='cartesi
     scheduler = torch.optim.lr_scheduler.StepLR(optimizer, step_size=1, gamma=gamma)
 
     save_dir = save_dir or \
-        f"universal_LDA/{target}/checkpoints_transfer_{acc}_sampling_{mask}_samples_{n_samples}"
+        f"trained_models/lda/{target}/checkpoints_transfer_{acc}_sampling_{mask}_samples_{n_samples}"
     cfg = TrainConfig(save_dir=save_dir, n_phase=n_phase, n_epoch=n_epoch,
                       batch_size=batch_size, lr=lr, gamma=gamma)
     return run_phase_training(model, loader, optimizer, scheduler, cfg,
@@ -117,8 +117,8 @@ def main_lda():
 
 
 @register('transfer_sampling')
-def main_sampling(ckpt_path='universal_LDA/universal/checkpoints_sampling_4_8_12_15/checkpoint.pth',
-                  save_dir='universal_LDA/brain_sampling/checkpoints_universal_481215',
+def main_sampling(ckpt_path='trained_models/lda/universal/checkpoints_sampling_4_8_12_15/checkpoint.pth',
+                  save_dir='trained_models/lda/brain_sampling/checkpoints_universal_481215',
                   n_phase=15, n_epoch=100, batch_size=2, lr=1e-4, gamma=0.5,
                   seed=0, device=None):
     """transfer_sampling.py：跨采样率迁移（'10' 已在模型 anatomies 里）。"""
@@ -147,7 +147,7 @@ def main_sampling(ckpt_path='universal_LDA/universal/checkpoints_sampling_4_8_12
 @register('transfer_split')
 def main_split(anatomies=('brain', 'knee'), target='prostate', acc=5,
                mask='cartesian', n_samples=100,
-               ckpt_path='universal_LDA/universal_init_weights/checkpoints_5_cartesian_start_3/checkpoint.pth',
+               ckpt_path='trained_models/lda/universal_init_weights/checkpoints_5_cartesian_start_3/checkpoint.pth',
                n_phase=15, n_epoch=100, batch_size=2, lr=1e-4, gamma=0.5,
                seed=0, device=None):
     """transfer_split.py：split-init 迁移（半 k-space 配对增广）。"""
@@ -167,7 +167,7 @@ def main_split(anatomies=('brain', 'knee'), target='prostate', acc=5,
     optimizer = torch.optim.Adam(model.parameters(), lr=lr)
     scheduler = torch.optim.lr_scheduler.StepLR(optimizer, step_size=1, gamma=gamma)
 
-    save_dir = (f"universal_LDA/{target}/checkpoints_transfer_{acc}_sampling"
+    save_dir = (f"trained_models/lda/{target}/checkpoints_transfer_{acc}_sampling"
                 f"_{mask}_samples_{n_samples}_init_3_split")
     cfg = TrainConfig(save_dir=save_dir, n_phase=n_phase, n_epoch=n_epoch,
                       batch_size=batch_size, lr=lr, gamma=gamma)

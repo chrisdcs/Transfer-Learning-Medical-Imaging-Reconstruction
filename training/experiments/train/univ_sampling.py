@@ -84,7 +84,7 @@ def run(anatomy='brain', accs=(4, 8, 12, 15), n_samples=400,
     optimizer = torch.optim.Adam(model.parameters(), lr=lr)
     scheduler = torch.optim.lr_scheduler.StepLR(optimizer, step_size=1, gamma=gamma)
 
-    save_dir = (f"universal_LDA/universal/checkpoints_sampling"
+    save_dir = (f"trained_models/lda/universal/checkpoints_sampling"
                 f"_{'_'.join(tags)}")
     cfg = TrainConfig(save_dir=save_dir, n_phase=n_phase, n_epoch=n_epoch,
                       batch_size=batch_size, lr=lr, gamma=gamma)

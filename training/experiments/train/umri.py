@@ -58,20 +58,20 @@ def run(mode='domain', acc=5, mask='cartesian', n_per=400,
         dataset = UniversalDataset(['data/brain/brain_singlecoil_train.mat',
                                     'data/knee/knee_singlecoil_train.mat'],
                                    acc=acc, n=n_per, mask_type=mask)
-        save_dir = f"universal_MRI/universal/cross_anatomy/checkpoints_{acc}_{mask}"
+        save_dir = f"trained_models/umri/universal/cross_anatomy/checkpoints_{acc}_{mask}"
     elif mode == 'sampling':
         anatomies = ['10', '5', '3']
         dataset = UniversalSamplingDataset('data/brain/brain_singlecoil_train.mat',
                                            [10, 5, 3.33], mask_type=mask)
-        save_dir = f"universal_MRI/universal/cross_sampling/checkpoints_brain_{mask}"
+        save_dir = f"trained_models/umri/universal/cross_sampling/checkpoints_brain_{mask}"
     elif mode in ('dataset', 'domain'):
         anatomies = ['imagenet', 'cifar10']
         files = [f'data/{a}/{a}_singlecoil_train.mat' for a in anatomies]
         dataset = UniversalDataset(files, acc=acc, n=n_per, mask_type=mask)
         if mode == 'dataset':
-            save_dir = f"universal_MRI/universal/cross_dataset/checkpoints_imagenet_{mask}"
+            save_dir = f"trained_models/umri/universal/cross_dataset/checkpoints_imagenet_{mask}"
         else:
-            save_dir = f"universal_MRI/universal/cross_domain/checkpoints_{acc}_{mask}"
+            save_dir = f"trained_models/umri/universal/cross_domain/checkpoints_{acc}_{mask}"
     else:
         raise ValueError(f"mode 只支持 anatomy/sampling/dataset/domain，收到 {mode!r}")
 

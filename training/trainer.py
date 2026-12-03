@@ -3,7 +3,7 @@
 两种循环，对应旧脚本里的两类:
 - run_phase_training: LDA 家族，phase 递增 -> epoch -> batch，
   scheduler 每个 phase step 一次
-- run_epoch_training: 基线模型（UNet/DnCNN/HUMUS/UMRI），纯 epoch 循环，
+- run_epoch_training: 基线模型（trained_models/unet/DnCNN/HUMUS/UMRI），纯 epoch 循环，
   scheduler 每个 epoch step 一次
 
 step_fn(model, batch, phase) -> (loss, psnr 或 None)
@@ -79,7 +79,7 @@ def run_epoch_training(model, loader, optimizer, scheduler, cfg, step_fn,
     - plain_ckpt=True 时按旧 DnCNN/UMRI/InitCNN 的习惯存裸 state_dict，
       文件名用 plain_name_fmt 格式化（默认 model_<epoch>.pth，
       InitCNN 旧脚本用 .pt），且不支持 resume；
-      否则存 dict 到 checkpoint.pth（旧 UNet/HUMUS 格式），支持 resume。
+      否则存 dict 到 checkpoint.pth（旧 trained_models/unet/HUMUS 格式），支持 resume。
     旧脚本 resume 后 scheduler.step() x3 的 hack 未复现（只影响断点续训的 lr）。
     """
     device = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")

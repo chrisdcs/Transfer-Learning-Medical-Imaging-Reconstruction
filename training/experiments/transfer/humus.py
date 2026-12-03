@@ -18,7 +18,7 @@ from .. import register
 
 @register('transfer_humus')
 def main_humus(anatomy='fastMRI', acc=5, mask='cartesian', n_samples=40,
-               ckpt_path='HUMUS_Net/universal/cross_dataset/checkpoints_imagenet_cartesian/checkpoint.pth',
+               ckpt_path='trained_models/humus_net/universal/cross_dataset/checkpoints_imagenet_cartesian/checkpoint.pth',
                n_epoch=50, batch_size=2, lr=1e-5, seed=0, device=None):
     """transfer_HUMUS.py：HUMUSNet 全量微调（旧脚本无 scheduler，用 gamma=1 占位）。"""
     init_seeds(seed)
@@ -36,7 +36,7 @@ def main_humus(anatomy='fastMRI', acc=5, mask='cartesian', n_samples=40,
     scheduler = torch.optim.lr_scheduler.StepLR(optimizer, step_size=1, gamma=1.0)
 
     from training.experiments.train.humus import make_humus_step
-    save_dir = f"HUMUS_Net/{anatomy}/checkpoints_transfer_{acc}_{mask}_samples_{n_samples}"
+    save_dir = f"trained_models/humus_net/{anatomy}/checkpoints_transfer_{acc}_{mask}_samples_{n_samples}"
     cfg = TrainConfig(save_dir=save_dir, n_epoch=n_epoch,
                       batch_size=batch_size, lr=lr, gamma=1.0)
     return run_epoch_training(model, loader, optimizer, scheduler, cfg,

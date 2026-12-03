@@ -15,7 +15,7 @@ import scipy.io as scio
 
 model = InitCNN()
 device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-model.load_state_dict(torch.load('universal_LDA/brain/initNet_10/model_100.pt'))
+model.load_state_dict(torch.load('trained_models/lda/brain/initNet_10/model_100.pt'))
 
 model.to(device)
 acc = 10

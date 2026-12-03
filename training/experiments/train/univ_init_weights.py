@@ -88,24 +88,24 @@ def run(mode='anatomy', acc=5, mask='cartesian', n_per=400,
         anatomies = ['brain', 'knee']
         files = [f'data/{a}/{a}_singlecoil_train.mat' for a in anatomies]
         dataset = UniversalDataset(files, acc=acc, n=n_per, mask_type=mask)
-        save_dir = f"universal_LDA/universal_init_weights/checkpoints_{acc}_sampling_{mask}_start_3"
-        default_ckpts = {a: f'universal_LDA/{a}/checkpoints_{acc}_sampling_{mask}/checkpoint.pth'
+        save_dir = f"trained_models/lda/universal_init_weights/checkpoints_{acc}_sampling_{mask}_start_3"
+        default_ckpts = {a: f'trained_models/lda/{a}/checkpoints_{acc}_sampling_{mask}/checkpoint.pth'
                          for a in anatomies}
     elif mode == 'sampling':
         anatomies = ['10', '5', '3']
         file = 'data/brain/brain_singlecoil_train.mat'
         dataset = UniversalSamplingDataset(file, [10, 5, 3.33], mask_type=mask)
         rate_map = {'10': '10', '5': '5', '3': '3.33'}
-        default_ckpts = {a: f'universal_LDA/brain/cross_sampling/checkpoints_{rate_map[a]}_{mask}_phase_15_samples_300/checkpoint.pth'
+        default_ckpts = {a: f'trained_models/lda/brain/cross_sampling/checkpoints_{rate_map[a]}_{mask}_phase_15_samples_300/checkpoint.pth'
                          for a in anatomies}
-        save_dir = f"universal_LDA/universal/cross_sampling/checkpoints_brain_{mask}"
+        save_dir = f"trained_models/lda/universal/cross_sampling/checkpoints_brain_{mask}"
     elif mode == 'dataset':
         anatomies = ['imagenet']
         file = 'data/imagenet/imagenet_singlecoil_train.mat'
         dataset = UniversalDataset([file], acc=acc, n=n_per, mask_type=mask)
-        default_ckpts = {a: f'universal_LDA/{a}/checkpoints_{acc}_sampling_{mask}_phase_15_samples_400/checkpoint.pth'
+        default_ckpts = {a: f'trained_models/lda/{a}/checkpoints_{acc}_sampling_{mask}_phase_15_samples_400/checkpoint.pth'
                          for a in anatomies}
-        save_dir = f"universal_LDA/universal_init_weights/cross_dataset/checkpoints_{acc}_{mask}"
+        save_dir = f"trained_models/lda/universal_init_weights/cross_dataset/checkpoints_{acc}_{mask}"
     else:
         raise ValueError(f"mode 只支持 anatomy/sampling/dataset，收到 {mode!r}")
 

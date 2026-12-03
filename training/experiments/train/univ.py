@@ -57,7 +57,7 @@ def run(anatomies=('brain', 'knee'), acc=5, mask='cartesian', n_per_anatomy=400,
     optimizer = torch.optim.Adam(model.parameters(), lr=lr)
     scheduler = torch.optim.lr_scheduler.StepLR(optimizer, step_size=1, gamma=gamma)
 
-    save_dir = f"universal_LDA/universal/checkpoints_{acc}_sampling_{mask}_phase_{n_phase}"
+    save_dir = f"trained_models/lda/universal/checkpoints_{acc}_sampling_{mask}_phase_{n_phase}"
     cfg = TrainConfig(save_dir=save_dir, n_phase=n_phase, n_epoch=n_epoch,
                       batch_size=batch_size, lr=lr, gamma=gamma)
     return run_phase_training(model, loader, optimizer, scheduler, cfg,

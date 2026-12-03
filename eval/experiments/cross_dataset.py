@@ -28,22 +28,22 @@ N_PHASE = 15
 # kind: humus: HUMUSNet | ind: IndependentLDA | unet: UNet | meta: Meta | umri: UDnCn
 ENTRIES = [
     Entry('imagenet_humus', '2-4',
-          'HUMUS_Net/universal/cross_dataset/checkpoints_imagenet_cartesian/checkpoint.pth',
+          'trained_models/humus_net/universal/cross_dataset/checkpoints_imagenet_cartesian/checkpoint.pth',
           'imagenet', 5, 200, 'cartesian', 'humus'),
     Entry('imagenet_ind_800', '5-7',
-          'universal_LDA/imagenet/checkpoints_5_sampling_cartesian_phase_15_samples_800/checkpoint.pth',
+          'trained_models/lda/imagenet/checkpoints_5_sampling_cartesian_phase_15_samples_800/checkpoint.pth',
           'imagenet', 5, 200, 'cartesian'),
     Entry('imagenet_unet', '8-10',
-          'UNet/universal/cross_dataset/checkpoints_imagenet_cartesian/checkpoint.pth',
+          'trained_models/unet/universal/cross_dataset/checkpoints_imagenet_cartesian/checkpoint.pth',
           'imagenet', 5, 200, 'cartesian', 'unet'),
     Entry('imagenet_meta', '11-13',
-          'Meta/universal/cross_dataset/imagenet_cartesian_5/checkpoint.pth',
+          'trained_models/meta/universal/cross_dataset/imagenet_cartesian_5/checkpoint.pth',
           'imagenet', 5, 200, 'cartesian', 'meta', ('imagenet',), tag='imagenet'),
     # notebook 写的是 UDnCn(["imagenet"])，但 checkpoint 是在 imagenet + cifar10 上训练的（mode='dataset'），
     # 按 notebook 的写法 strict 加载会报 Unexpected key；这里按 checkpoint 实际包含的 anatomies 构造，
     # 前向只用 tag='imagenet' 的分支，结果不受影响
     Entry('imagenet_umri', '14-16',
-          'universal_MRI/universal/cross_dataset/checkpoints_imagenet_cartesian/model_200.pth',
+          'trained_models/umri/universal/cross_dataset/checkpoints_imagenet_cartesian/model_200.pth',
           'imagenet', 5, 200, 'cartesian', 'umri', ('imagenet', 'cifar10'), tag='imagenet'),
 ]
 
