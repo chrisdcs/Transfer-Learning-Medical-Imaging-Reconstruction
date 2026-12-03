@@ -83,6 +83,7 @@ def make_split_step(device, tag):
 def run_lda(anatomies=('brain', 'knee'), target='prostate', acc=5, mask='cartesian',
             n_samples=100, ckpt_path=None, save_dir=None,
             n_phase=15, n_epoch=100, batch_size=2, lr=1e-4, gamma=0.5,
+            start_phase=3, phase_stride=2,
             seed=0, device=None):
     """transfer.py / transfer_init.py：UniversalLDA 跨解剖迁移。"""
     init_seeds(seed)
@@ -106,7 +107,8 @@ def run_lda(anatomies=('brain', 'knee'), target='prostate', acc=5, mask='cartesi
     save_dir = save_dir or \
         f"trained_models/lda/{target}/checkpoints_transfer_{acc}_sampling_{mask}_samples_{n_samples}"
     cfg = TrainConfig(save_dir=save_dir, n_phase=n_phase, n_epoch=n_epoch,
-                      batch_size=batch_size, lr=lr, gamma=gamma)
+                      batch_size=batch_size, lr=lr, gamma=gamma,
+                      start_phase=start_phase, phase_stride=phase_stride)
     return run_phase_training(model, loader, optimizer, scheduler, cfg,
                               make_transfer_step(device, target), device=device)
 
